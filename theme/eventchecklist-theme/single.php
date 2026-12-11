@@ -7,6 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 get_header();
+ect_breadcrumbs();
 while ( have_posts() ) :
 	the_post();
 	?>

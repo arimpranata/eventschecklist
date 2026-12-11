@@ -116,7 +116,7 @@ class ECL_Modules {
 				'label'      => __( 'Timeline', 'eventchecklist' ),
 				'singular'   => __( 'Agenda / Milestone', 'eventchecklist' ),
 				'icon'       => 'timeline',
-				'color'      => '#4f46e5',
+				'color'      => '#6029fc',
 				'desc'       => __( 'Milestone & jadwal kerja dari persiapan sampai hari H.', 'eventchecklist' ),
 				'create'     => 'team',
 				'progress'   => true,

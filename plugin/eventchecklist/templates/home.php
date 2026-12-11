@@ -12,6 +12,8 @@ $events   = ECL_Repo::events_for_user( $user->ID );
 $statuses = ECL_Modules::event_statuses();
 $roles    = ECL_Modules::event_roles();
 $hour     = (int) current_time( 'G' );
+$open     = ECL_Join::open_events( $user->ID );
+$my_reqs  = ECL_Join::requests( array( 'user_id' => $user->ID, 'status' => 'pending' ) );
 $greet    = $hour < 11 ? __( 'Selamat pagi', 'eventchecklist' ) : ( $hour < 15 ? __( 'Selamat siang', 'eventchecklist' ) : ( $hour < 19 ? __( 'Selamat sore', 'eventchecklist' ) : __( 'Selamat malam', 'eventchecklist' ) ) );
 ?>
 <header class="ecl-head">
@@ -31,7 +33,7 @@ $greet    = $hour < 11 ? __( 'Selamat pagi', 'eventchecklist' ) : ( $hour < 15 ?
 		<?php if ( ! $events ) : ?>
 			<div class="ecl-empty">
 				<?php echo ecl_icon( 'calendar' ); // phpcs:ignore ?>
-				<p><?php echo ECL_Access::can_create_event() ? esc_html__( 'Belum ada event. Mulai dengan membuat event pertama — Anda bisa memakai template checklist standar.', 'eventchecklist' ) : esc_html__( 'Anda belum tergabung di event mana pun. Minta Admin Event mengundang email Anda.', 'eventchecklist' ); ?></p>
+				<p><?php echo ECL_Access::can_create_event() ? esc_html__( 'Belum ada event. Mulai dengan membuat event pertama — Anda bisa memakai template checklist standar.', 'eventchecklist' ) : esc_html__( 'Anda belum tergabung di event mana pun. Minta link undangan ke Admin Event, atau ajukan permintaan bergabung di samping.', 'eventchecklist' ); ?></p>
 			</div>
 		<?php else : ?>
 			<div class="ecl-events">
@@ -65,4 +67,53 @@ $greet    = $hour < 11 ? __( 'Selamat pagi', 'eventchecklist' ) : ( $hour < 15 ?
 		<div class="ecl-card__h"><h2><?php esc_html_e( 'Tugas Saya', 'eventchecklist' ); ?></h2></div>
 		<?php ecl_template( 'part-my-tasks', array( 'limit' => 12 ) ); ?>
 	</section>
+
+	<?php if ( $open || $my_reqs ) : ?>
+	<section class="ecl-card ecl-join-card" id="join">
+		<div class="ecl-card__h"><h2><?php esc_html_e( 'Gabung ke event', 'eventchecklist' ); ?></h2></div>
+		<?php if ( $my_reqs ) : ?>
+			<ul class="ecl-reqlist">
+				<?php
+				foreach ( $my_reqs as $r ) :
+					$rev = ECL_Repo::event( $r->event_id );
+					?>
+					<li>
+						<span><strong><?php echo esc_html( $rev ? $rev->title : '#' . $r->event_id ); ?></strong><small><?php echo esc_html( $roles[ $r->role ] ?? $r->role ); ?> · <?php esc_html_e( 'menunggu persetujuan', 'eventchecklist' ); ?></small></span>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="ecl-inline">
+							<input type="hidden" name="action" value="ecl_request_cancel"><input type="hidden" name="request_id" value="<?php echo (int) $r->id; ?>">
+							<?php wp_nonce_field( 'ecl_request_cancel', '_ecl_nonce' ); ?>
+							<button class="ecl-btn ecl-btn--sm" type="submit"><?php esc_html_e( 'Batalkan', 'eventchecklist' ); ?></button>
+						</form>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+		<?php endif; ?>
+		<?php
+		$pending_ids = wp_list_pluck( $my_reqs, 'event_id' );
+		$open        = array_filter(
+			$open,
+			static function ( $o ) use ( $pending_ids ) {
+				return ! in_array( $o->id, $pending_ids, false ); // phpcs:ignore WordPress.PHP.StrictInArray
+			}
+		);
+		if ( $open ) :
+			?>
+			<form class="ecl-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="ecl_join_request">
+				<?php wp_nonce_field( 'ecl_join_request', '_ecl_nonce' ); ?>
+				<div class="ecl-field"><label for="j-ev"><?php esc_html_e( 'Event yang menerima anggota', 'eventchecklist' ); ?></label>
+					<select id="j-ev" name="join_event" required><option value=""><?php esc_html_e( 'Pilih event…', 'eventchecklist' ); ?></option>
+						<?php foreach ( $open as $o ) : ?><option value="<?php echo (int) $o->id; ?>"><?php echo esc_html( $o->title . ( $o->start_date ? ' · ' . ecl_date( $o->start_date ) : '' ) ); ?></option><?php endforeach; ?>
+					</select>
+				</div>
+				<div class="ecl-field"><label for="j-role"><?php esc_html_e( 'Sebagai', 'eventchecklist' ); ?></label>
+					<select id="j-role" name="join_role"><?php foreach ( ECL_Join::request_roles() as $k => $l ) : ?><option value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $l ); ?></option><?php endforeach; ?></select>
+				</div>
+				<div class="ecl-field"><label for="j-msg"><?php esc_html_e( 'Pesan (opsional)', 'eventchecklist' ); ?></label><textarea id="j-msg" name="join_message" rows="2" maxlength="500"></textarea></div>
+				<?php ECL_Privacy::notice( 'join_request', __( 'Kirim permintaan', 'eventchecklist' ) ); ?>
+				<button class="ecl-btn ecl-btn--primary ecl-btn--block" type="submit"><?php esc_html_e( 'Kirim permintaan', 'eventchecklist' ); ?></button>
+			</form>
+		<?php endif; ?>
+	</section>
+	<?php endif; ?>
 </div>

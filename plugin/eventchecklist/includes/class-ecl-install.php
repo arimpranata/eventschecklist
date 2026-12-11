@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class ECL_Install {
 
-	const DB_VERSION = '1.0.0';
+	const DB_VERSION = '1.1.0';
 
 	/**
 	 * Activation.
@@ -43,7 +43,25 @@ class ECL_Install {
 			self::create_tables();
 			self::add_roles();
 			self::protect_upload_dir();
+			self::noindex_pages();
+			$opts = (array) get_option( 'ecl_settings', array() );
+			if ( isset( $opts['brand_color'] ) && '#4f46e5' === strtolower( $opts['brand_color'] ) ) {
+				$opts['brand_color'] = '#6029fc';
+			}
+			unset( $opts['facebook_app_id'], $opts['facebook_app_secret'] );
+			update_option( 'ecl_settings', $opts );
 			update_option( 'ecl_db_version', self::DB_VERSION );
+		}
+	}
+
+	/**
+	 * App/login pages are private: tell Rank Math (and core) not to index them.
+	 */
+	public static function noindex_pages() {
+		foreach ( (array) get_option( 'ecl_pages', array() ) as $page_id ) {
+			if ( $page_id && get_post( $page_id ) ) {
+				update_post_meta( $page_id, 'rank_math_robots', array( 'noindex', 'nofollow' ) );
+			}
 		}
 	}
 
@@ -76,7 +94,8 @@ class ECL_Install {
   start_date date NULL,
   end_date date NULL,
   status varchar(20) NOT NULL DEFAULT 'planning',
-  color varchar(7) NOT NULL DEFAULT '#4f46e5',
+  color varchar(7) NOT NULL DEFAULT '#6029fc',
+  allow_requests tinyint(1) NOT NULL DEFAULT 0,
   owner_id bigint(20) unsigned NOT NULL DEFAULT 0,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
@@ -172,6 +191,40 @@ class ECL_Install {
   KEY email (email)
 ) $c;";
 
+		$sql[] = 'CREATE TABLE ' . self::table( 'invites' ) . " (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  event_id bigint(20) unsigned NOT NULL,
+  token varchar(64) NOT NULL DEFAULT '',
+  role varchar(30) NOT NULL DEFAULT 'team',
+  division_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  vendor_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  label varchar(120) NOT NULL DEFAULT '',
+  max_uses int(11) unsigned NOT NULL DEFAULT 0,
+  uses int(11) unsigned NOT NULL DEFAULT 0,
+  expires_at datetime NULL,
+  revoked tinyint(1) NOT NULL DEFAULT 0,
+  created_by bigint(20) unsigned NOT NULL DEFAULT 0,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY token (token),
+  KEY event_id (event_id)
+) $c;";
+
+		$sql[] = 'CREATE TABLE ' . self::table( 'requests' ) . " (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  event_id bigint(20) unsigned NOT NULL,
+  user_id bigint(20) unsigned NOT NULL,
+  role varchar(30) NOT NULL DEFAULT 'team',
+  message varchar(500) NOT NULL DEFAULT '',
+  status varchar(20) NOT NULL DEFAULT 'pending',
+  decided_by bigint(20) unsigned NOT NULL DEFAULT 0,
+  decided_at datetime NULL,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY event_id (event_id),
+  KEY user_id (user_id)
+) $c;";
+
 		foreach ( $sql as $q ) {
 			dbDelta( $q );
 		}
@@ -242,6 +295,7 @@ class ECL_Install {
 			}
 		}
 		update_option( 'ecl_pages', $pages );
+		self::noindex_pages();
 	}
 
 	/**

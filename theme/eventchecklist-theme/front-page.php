@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 get_header();
 
 $features = array(
-	array( 'timeline', '#4f46e5', __( 'Timeline & Milestone', 'eventchecklist-theme' ), __( 'Jadwal H-60 sampai LPJ, Gantt otomatis, deadline & pengingat email.', 'eventchecklist-theme' ) ),
+	array( 'timeline', '#6029fc', __( 'Timeline & Milestone', 'eventchecklist-theme' ), __( 'Jadwal H-60 sampai LPJ, Gantt otomatis, deadline & pengingat email.', 'eventchecklist-theme' ) ),
 	array( 'design', '#db2777', __( 'Daftar Desain', 'eventchecklist-theme' ), __( 'Poster, backdrop, ID card, feed IG — brief, revisi, approval, file final siap cetak.', 'eventchecklist-theme' ) ),
 	array( 'file', '#0891b2', __( 'Files', 'eventchecklist-theme' ), __( 'Pusat dokumen privat: TOR, rundown, layout, kontrak, dokumentasi.', 'eventchecklist-theme' ) ),
 	array( 'division', '#7c3aed', __( 'Divisi', 'eventchecklist-theme' ), __( 'Struktur divisi, ketua divisi, job description, dan progres tiap divisi.', 'eventchecklist-theme' ) ),
@@ -41,13 +41,13 @@ $cta_txt = is_user_logged_in() ? __( 'Buka Dashboard', 'eventchecklist-theme' ) 
 					<a class="ect-btn ect-btn--ghost ect-btn--lg" href="<?php echo esc_url( ect_page_url( 'login' ) ); ?>"><?php esc_html_e( 'Sudah punya akun', 'eventchecklist-theme' ); ?></a>
 				<?php endif; ?>
 			</div>
-			<p class="ect-hero__note"><?php esc_html_e( 'Daftar dengan Gmail, Facebook, atau email biasa.', 'eventchecklist-theme' ); ?></p>
+			<p class="ect-hero__note"><?php esc_html_e( 'Daftar dengan akun Google atau email biasa.', 'eventchecklist-theme' ); ?></p>
 		</div>
 
 		<div class="ect-mock" aria-hidden="true" data-ect-reveal>
 			<div class="ect-mock__side">
 				<span class="ect-mock__logo"></span>
-				<?php foreach ( array( '#4f46e5', '#db2777', '#0891b2', '#7c3aed', '#ea580c', '#16a34a', '#ca8a04' ) as $i => $c ) : ?>
+				<?php foreach ( array( '#6029fc', '#db2777', '#0891b2', '#7c3aed', '#ea580c', '#16a34a', '#ca8a04' ) as $i => $c ) : ?>
 					<span class="ect-mock__nav<?php echo 1 === $i ? ' is-on' : ''; ?>" style="--c:<?php echo esc_attr( $c ); ?>"></span>
 				<?php endforeach; ?>
 			</div>
@@ -181,6 +181,23 @@ $cta_txt = is_user_logged_in() ? __( 'Buka Dashboard', 'eventchecklist-theme' ) 
 			foreach ( $bars as $b ) :
 				?>
 				<div class="ect-report__row"><span><?php echo esc_html( $b[0] ); ?></span><i style="--w:<?php echo (int) $b[1]; ?>%;--c:<?php echo esc_attr( $b[2] ); ?>"></i><b><?php echo (int) $b[1]; ?>%</b></div>
+			<?php endforeach; ?>
+		</div>
+	</div>
+</section>
+
+<section class="ect-section ect-section--alt" id="faq">
+	<div class="ect-wrap ect-faq">
+		<header class="ect-section__h" data-ect-reveal>
+			<p class="ect-eyebrow"><?php esc_html_e( 'Pertanyaan umum', 'eventchecklist-theme' ); ?></p>
+			<h2><?php esc_html_e( 'Tentang aplikasi checklist event ini', 'eventchecklist-theme' ); ?></h2>
+		</header>
+		<div class="ect-faq__list">
+			<?php foreach ( ect_faqs() as $i => $f ) : ?>
+				<details class="ect-faq__item"<?php echo 0 === $i ? ' open' : ''; ?>>
+					<summary><h3><?php echo esc_html( $f[0] ); ?></h3></summary>
+					<p><?php echo esc_html( $f[1] ); ?></p>
+				</details>
 			<?php endforeach; ?>
 		</div>
 	</div>

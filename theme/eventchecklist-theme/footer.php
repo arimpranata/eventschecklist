@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 <footer class="ect-footer">
 	<div class="ect-wrap ect-footer__in">
 		<div>
-			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="ect-logo__txt ect-logo__txt--light"><span class="ect-logo__mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><?php bloginfo( 'name' ); ?></a>
+			<div class="ect-logo ect-logo--footer"><?php echo ect_logo( 'white', 48 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 			<p><?php echo esc_html( ect_text( 'ect_footer_text' ) ); ?></p>
 		</div>
 		<nav aria-label="<?php esc_attr_e( 'Menu footer', 'eventchecklist-theme' ); ?>">

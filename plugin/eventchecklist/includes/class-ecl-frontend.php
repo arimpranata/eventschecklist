@@ -106,7 +106,7 @@ class ECL_Frontend {
 		wp_register_script( 'ecl-app', ECL_URL . 'assets/js/app.js', array(), ECL_VERSION, true );
 		if ( self::current_page() ) {
 			wp_enqueue_style( 'ecl-app' );
-			$brand = ecl_opt( 'brand_color', '#4f46e5' );
+			$brand = ecl_opt( 'brand_color', '#6029fc' );
 			wp_add_inline_style( 'ecl-app', '.ecl{--ecl-brand:' . esc_attr( $brand ) . '}' );
 			wp_enqueue_script( 'ecl-app' );
 			wp_localize_script(

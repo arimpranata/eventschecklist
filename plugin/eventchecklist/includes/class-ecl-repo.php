@@ -97,6 +97,7 @@ class ECL_Repo {
 		foreach ( array( 'items', 'members', 'activity' ) as $t ) {
 			$wpdb->delete( self::t( $t ), array( 'event_id' => $id ) ); // phpcs:ignore WordPress.DB
 		}
+		ECL_Join::purge_event( $id );
 		$wpdb->delete( self::t( 'events' ), array( 'id' => $id ) ); // phpcs:ignore WordPress.DB
 	}
 

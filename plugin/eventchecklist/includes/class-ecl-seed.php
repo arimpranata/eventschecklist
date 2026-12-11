@@ -52,7 +52,7 @@ class ECL_Templates_Seed {
 
 		$div = array();
 		$divisions = array(
-			'acara'     => array( 'Acara', '#4f46e5', 'Konsep acara, rundown, talent, MC, gladi.' ),
+			'acara'     => array( 'Acara', '#6029fc', 'Konsep acara, rundown, talent, MC, gladi.' ),
 			'pubdes'    => array( 'Publikasi & Desain', '#db2777', 'Materi desain, sosial media, media partner, dokumentasi.' ),
 			'sponsor'   => array( 'Sponsorship & Humas', '#ca8a04', 'Proposal sponsor, relasi mitra, tamu VIP.' ),
 			'logistik'  => array( 'Logistik & Perlengkapan', '#ea580c', 'Venue, vendor produksi, sound, transport.' ),

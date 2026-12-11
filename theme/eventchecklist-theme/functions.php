@@ -10,6 +10,7 @@ defined( 'ABSPATH' ) || exit;
 define( 'ECT_VERSION', '1.0.0' );
 
 require get_template_directory() . '/inc/customizer.php';
+require get_template_directory() . '/inc/seo.php';
 
 /**
  * Theme setup.
@@ -21,6 +22,7 @@ function ect_setup() {
 	add_theme_support( 'custom-logo', array( 'height' => 64, 'width' => 220, 'flex-width' => true, 'flex-height' => true ) );
 	add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
 	add_theme_support( 'responsive-embeds' );
+	add_theme_support( 'rank-math-breadcrumbs' );
 	add_theme_support( 'align-wide' );
 	add_theme_support( 'editor-styles' );
 	add_editor_style( 'assets/css/theme.css' );
@@ -38,7 +40,7 @@ add_action( 'after_setup_theme', 'ect_setup' );
  */
 function ect_assets() {
 	wp_enqueue_style( 'ect-theme', get_template_directory_uri() . '/assets/css/theme.css', array(), ECT_VERSION );
-	wp_add_inline_style( 'ect-theme', ':root{--ect-brand:' . esc_attr( get_theme_mod( 'ect_brand', '#4f46e5' ) ) . ';--ect-accent:' . esc_attr( get_theme_mod( 'ect_accent', '#a855f7' ) ) . '}' );
+	wp_add_inline_style( 'ect-theme', ':root{--ect-brand:' . esc_attr( get_theme_mod( 'ect_brand', '#6029fc' ) ) . ';--ect-accent:' . esc_attr( get_theme_mod( 'ect_accent', '#011e5a' ) ) . '}' );
 	wp_enqueue_script( 'ect-theme', get_template_directory_uri() . '/assets/js/theme.js', array(), ECT_VERSION, true );
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
 		wp_enqueue_script( 'comment-reply' );
@@ -54,7 +56,7 @@ add_action( 'wp_enqueue_scripts', 'ect_assets' );
  */
 function ect_sync_brand( $value ) {
 	if ( is_array( $value ) && empty( $value['brand_color'] ) ) {
-		$value['brand_color'] = get_theme_mod( 'ect_brand', '#4f46e5' );
+		$value['brand_color'] = get_theme_mod( 'ect_brand', '#6029fc' );
 	}
 	return $value;
 }
@@ -86,7 +88,7 @@ function ect_plugin_notice() {
 	if ( ect_has_plugin() || ! current_user_can( 'activate_plugins' ) ) {
 		return;
 	}
-	echo '<div class="notice notice-warning"><p><strong>Eventchecklist:</strong> ' . esc_html__( 'Aktifkan plugin "Event Checklist Pro" untuk fitur dashboard event, login Google/Facebook, dan laporan.', 'eventchecklist-theme' ) . '</p></div>';
+	echo '<div class="notice notice-warning"><p><strong>Eventchecklist:</strong> ' . esc_html__( 'Aktifkan plugin "Event Checklist Pro" untuk fitur dashboard event, login Google, undangan tim, dan laporan.', 'eventchecklist-theme' ) . '</p></div>';
 }
 add_action( 'admin_notices', 'ect_plugin_notice' );
 
@@ -112,6 +114,7 @@ function ect_menu_fallback() {
 	echo '<li><a href="' . esc_url( home_url( '/#fitur' ) ) . '">' . esc_html__( 'Fitur', 'eventchecklist-theme' ) . '</a></li>';
 	echo '<li><a href="' . esc_url( home_url( '/#peran' ) ) . '">' . esc_html__( 'Hak Akses', 'eventchecklist-theme' ) . '</a></li>';
 	echo '<li><a href="' . esc_url( home_url( '/#laporan' ) ) . '">' . esc_html__( 'Laporan', 'eventchecklist-theme' ) . '</a></li>';
+	echo '<li><a href="' . esc_url( home_url( '/#faq' ) ) . '">' . esc_html__( 'FAQ', 'eventchecklist-theme' ) . '</a></li>';
 	$privacy = get_privacy_policy_url();
 	if ( $privacy ) {
 		echo '<li><a href="' . esc_url( $privacy ) . '">' . esc_html__( 'Privasi', 'eventchecklist-theme' ) . '</a></li>';

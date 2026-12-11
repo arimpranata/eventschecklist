@@ -9,7 +9,7 @@
 defined( 'ABSPATH' ) || exit;
 
 $is_new = empty( $event );
-$e      = $is_new ? (object) array( 'id' => 0, 'title' => '', 'description' => '', 'venue' => '', 'start_date' => '', 'end_date' => '', 'status' => 'planning', 'color' => '#4f46e5', 'owner_id' => get_current_user_id() ) : $event;
+$e      = $is_new ? (object) array( 'id' => 0, 'title' => '', 'description' => '', 'venue' => '', 'start_date' => '', 'end_date' => '', 'status' => 'planning', 'color' => '#6029fc', 'owner_id' => get_current_user_id() ) : $event;
 ?>
 <header class="ecl-head">
 	<div>
@@ -36,6 +36,11 @@ $e      = $is_new ? (object) array( 'id' => 0, 'title' => '', 'description' => '
 		</div>
 		<div class="ecl-field ecl-field--half"><label for="ev-color"><?php esc_html_e( 'Warna Event', 'eventchecklist' ); ?></label><input type="color" id="ev-color" name="color" value="<?php echo esc_attr( $e->color ); ?>"></div>
 		<div class="ecl-field"><label for="ev-desc"><?php esc_html_e( 'Deskripsi / Tujuan Event', 'eventchecklist' ); ?></label><textarea id="ev-desc" name="description" rows="4"><?php echo esc_textarea( wp_strip_all_tags( $e->description ) ); ?></textarea></div>
+		<label class="ecl-check ecl-field">
+			<input type="checkbox" name="allow_requests" value="1" <?php checked( ! empty( $e->allow_requests ) ); ?>>
+			<span><strong><?php esc_html_e( 'Terima permintaan bergabung', 'eventchecklist' ); ?></strong><br>
+			<small><?php esc_html_e( 'Nama event muncul di formulir pendaftaran dan dashboard pengguna, sehingga calon anggota bisa meminta bergabung. Admin event menyetujui atau menolak di halaman Anggota.', 'eventchecklist' ); ?></small></span>
+		</label>
 		<?php if ( $is_new ) : ?>
 			<label class="ecl-check ecl-field">
 				<input type="checkbox" name="template" value="1" checked>

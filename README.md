@@ -26,7 +26,11 @@ Paket WordPress untuk mengelola **banyak event sekaligus** beserta vendor, tim, 
 - **Aksi cepat**: ubah status langsung dari tabel (REST), ubah status massal, filter & pencarian, ekspor CSV.
 - **Laporan**: untuk Ketua Event (seluruh event), Ketua Divisi (divisinya), dan anggota (tugas saya): progres per modul, kesehatan event, Gantt, rekap desain, keuangan RAB vs realisasi & sponsor, item terlambat, beban kerja. Bisa dicetak / simpan PDF.
 - **Pengingat email harian** untuk tugas yang mendekati atau melewati deadline, plus notifikasi penugasan, komentar, dan undangan.
-- **Pendaftaran**: email biasa, **Google**, atau **Facebook**. Undangan via email otomatis terhubung saat orang itu mendaftar.
+- **Pendaftaran**: email biasa atau **Google** (Gmail). Undangan via email otomatis terhubung saat orang itu mendaftar.
+- **Gabung ke event**:
+  - **Link undangan**: Admin Event membuat link dengan peran (Ketua Divisi, Team, Vendor, Pengamat), divisi, masa berlaku, dan batas pemakaian. Orang yang mendaftar atau masuk lewat link langsung menjadi anggota. Link bisa dicabut kapan saja.
+  - **Permintaan bergabung**: bila event mengaktifkan *Terima permintaan bergabung*, calon anggota memilih event saat mendaftar (atau dari dashboard). Ketua/Admin event mendapat email, lalu menyetujui (sekalian menetapkan peran & divisi) atau menolak.
+- **wp-admin bermerek**: Pengaturan, Pengguna & Peran (filter per peran, cari, metode masuk, jumlah event), dan Log PDP (filter, cari, ekspor CSV).
 
 ## Hak akses
 
@@ -57,7 +61,7 @@ Peran per event:
    Plugin otomatis membuat tabel, peran, dan halaman **Dashboard Event** (`/dashboard-event/`), **Masuk** (`/masuk/`), **Daftar** (`/daftar/`).
 3. **Appearance → Themes → Upload** → `eventchecklist-theme.zip` → Aktifkan. Atur warna & teks landing di **Customize**.
 4. **Settings → Permalinks** → pilih *Post name* (disarankan).
-5. Buka **EventChecklist → Pengaturan**: isi nama & kontak pengendali data, halaman Kebijakan Privasi, masa retensi, dan (opsional) kunci login sosial.
+5. Buka **Event Checklist → Pengaturan**: isi nama & kontak pengendali data, halaman Kebijakan Privasi, masa retensi, dan (opsional) kunci login Google.
 6. Pastikan situs memakai **HTTPS**.
 
 Butuh PHP 7.4+ dan WordPress 6.0+. Plugin juga bisa dipakai dengan tema lain: halaman aplikasi memakai shortcode.
@@ -68,18 +72,24 @@ Butuh PHP 7.4+ dan WordPress 6.0+. Plugin juga bisa dipakai dengan tema lain: ha
 2. *Authorized redirect URI*: salin dari halaman Pengaturan, bentuknya `https://domain-anda/?ecl_oauth_cb=google`.
 3. Tempel Client ID & Client Secret di Pengaturan.
 
-### Login Facebook
+4. Di *OAuth consent screen*, isi nama aplikasi, logo, dan tautan Kebijakan Privasi, lalu ubah status ke *In production* supaya semua akun Google bisa masuk.
 
-1. developers.facebook.com → buat App → tambahkan *Facebook Login*.
-2. *Valid OAuth Redirect URIs*: `https://domain-anda/?ecl_oauth_cb=facebook`.
-3. Tempel App ID & App Secret di Pengaturan. Izin yang diminta hanya `email` dan `public_profile`.
+### SEO dengan Rank Math
+
+Tema sudah menyiapkan: judul & deskripsi beranda, gambar berbagi (`assets/img/social-card.jpg`), favicon, FAQ dengan schema `FAQPage`, breadcrumb Rank Math, dan `noindex` otomatis untuk halaman Dashboard/Masuk/Daftar (juga dikeluarkan dari sitemap). Langkah di Rank Math:
+
+1. **Setup Wizard** → tipe situs *Organization*, unggah logo (`theme/eventchecklist-theme/assets/img/logo-960.png`).
+2. **Titles & Meta → Homepage**: judul mis. `Aplikasi Event Planner & Checklist Panitia | %sitename%`, deskripsi ±150 karakter.
+3. **Sitemap Settings**: aktif; kirim `https://domain-anda/sitemap_index.xml` ke Google Search Console & Bing Webmaster Tools.
+4. Kata kunci fokus untuk beranda dan artikel blog: *aplikasi event planner*, *checklist persiapan event*, *manajemen panitia event*, *timeline acara*, *template RAB event*, *proposal sponsor event*.
+5. Tulis artikel panduan (mis. "Checklist persiapan event H-60") dan tautkan ke halaman Daftar.
 
 ## Shortcode
 
 | Shortcode | Fungsi |
 |---|---|
 | `[ecl_app]` | Aplikasi lengkap (dasbor, event, modul, laporan, profil) |
-| `[ecl_login]` | Form masuk + tombol Google/Facebook |
+| `[ecl_login]` | Form masuk + tombol Google |
 | `[ecl_register]` | Form daftar dengan pemberitahuan & persetujuan UU PDP |
 | `[ecl_my_tasks]` | Daftar tugas pengguna yang sedang login |
 | `[ecl_privacy_notice context="..."]` | Snippet pemberitahuan pemrosesan data |
@@ -90,7 +100,7 @@ Template bisa ditimpa dari tema: salin file dari `plugin/eventchecklist/template
 
 - File unggahan disimpan di `uploads/ecl-private/` (diblokir `.htaccess`), dibuka hanya lewat pemeriksaan hak akses; nama file diacak, tipe file dibatasi.
 - Semua aksi memakai nonce & pemeriksaan kemampuan; percobaan login dibatasi; honeypot pada form.
-- Form daftar memuat pemberitahuan 7 unsur Pasal 21, kotak persetujuan tidak tercentang, konfirmasi usia 18+ (Pasal 25), bukti persetujuan disimpan (waktu, versi teks, tujuan, hash IP).
+- Form daftar, permintaan bergabung, dan undangan memuat pemberitahuan 7 unsur Pasal 21; bukti pemberitahuan disimpan (waktu, versi teks, konteks, tujuan, hash IP) di Log PDP. Layanan dinyatakan untuk pengguna 18 tahun ke atas.
 - Tidak ada skrip pihak ketiga, Google Fonts, atau Gravatar (avatar memakai inisial).
 - Terhubung ke alat **Ekspor / Hapus Data Pribadi** WordPress; pengguna bisa mengunduh dan meminta penghapusan data dari halaman Profil.
 - Email notifikasi hanya berisi judul tugas dan tautan, tanpa data pribadi lain.
@@ -103,4 +113,5 @@ Ini alat bantu, bukan nasihat hukum. Pemilik situs tetap menjadi Pengendali Data
 |---|---|
 | ![Landing](docs/screenshots/01-landing.png) | ![Daftar](docs/screenshots/02-register.png) |
 | ![Papan desain](docs/screenshots/06-design-board.png) | ![Laporan](docs/screenshots/10-report.png) |
-| ![Anggota](docs/screenshots/05-members.png) | |
+| ![Anggota & link undangan](docs/screenshots/05-members.png) | ![Daftar lewat link undangan](docs/screenshots/02b-register-invite.png) |
+| ![Pengaturan admin](docs/screenshots/11-admin-settings.png) | ![Pengguna & Peran](docs/screenshots/12-admin-users.png) |

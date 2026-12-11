@@ -20,14 +20,7 @@ defined( 'ABSPATH' ) || exit;
 <header class="ect-header" data-ect-header>
 	<div class="ect-wrap ect-header__in">
 		<div class="ect-logo">
-			<?php if ( has_custom_logo() ) : ?>
-				<?php the_custom_logo(); ?>
-			<?php else : ?>
-				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="ect-logo__txt" rel="home">
-					<span class="ect-logo__mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
-					<?php bloginfo( 'name' ); ?>
-				</a>
-			<?php endif; ?>
+			<?php echo ect_logo( 'light', 44 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		</div>
 		<button class="ect-nav-toggle" aria-controls="ect-nav" aria-expanded="false" data-ect-nav-toggle><span></span><span class="screen-reader-text"><?php esc_html_e( 'Menu', 'eventchecklist-theme' ); ?></span></button>
 		<nav id="ect-nav" class="ect-nav" aria-label="<?php esc_attr_e( 'Menu utama', 'eventchecklist-theme' ); ?>">

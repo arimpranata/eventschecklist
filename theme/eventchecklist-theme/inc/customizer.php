@@ -16,8 +16,8 @@ function ect_customize( $wp ) {
 	$wp->add_section( 'ect_landing', array( 'title' => __( 'Eventchecklist: Landing Page', 'eventchecklist-theme' ), 'priority' => 30 ) );
 
 	$colors = array(
-		'ect_brand'  => array( __( 'Warna utama', 'eventchecklist-theme' ), '#4f46e5' ),
-		'ect_accent' => array( __( 'Warna aksen', 'eventchecklist-theme' ), '#a855f7' ),
+		'ect_brand'  => array( __( 'Warna utama', 'eventchecklist-theme' ), '#6029fc' ),
+		'ect_accent' => array( __( 'Warna aksen', 'eventchecklist-theme' ), '#011e5a' ),
 	);
 	foreach ( $colors as $k => $c ) {
 		$wp->add_setting( $k, array( 'default' => $c[1], 'sanitize_callback' => 'sanitize_hex_color' ) );
@@ -25,9 +25,9 @@ function ect_customize( $wp ) {
 	}
 
 	$texts = array(
-		'ect_hero_eyebrow' => array( __( 'Label kecil hero', 'eventchecklist-theme' ), __( 'Event planner & checklist untuk panitia profesional', 'eventchecklist-theme' ), 'text' ),
-		'ect_hero_title'   => array( __( 'Judul hero', 'eventchecklist-theme' ), __( 'Semua persiapan event, terpantau dalam satu dashboard.', 'eventchecklist-theme' ), 'text' ),
-		'ect_hero_text'    => array( __( 'Deskripsi hero', 'eventchecklist-theme' ), __( 'Timeline, daftar desain, vendor, divisi, surat-menyurat, RAB, sampai proposal sponsor — dengan hak akses per peran dan laporan siap kirim untuk ketua event.', 'eventchecklist-theme' ), 'textarea' ),
+		'ect_hero_eyebrow' => array( __( 'Label kecil hero', 'eventchecklist-theme' ), __( 'Aplikasi event planner & checklist panitia', 'eventchecklist-theme' ), 'text' ),
+		'ect_hero_title'   => array( __( 'Judul hero', 'eventchecklist-theme' ), __( 'Checklist persiapan event, terpantau dalam satu dashboard.', 'eventchecklist-theme' ), 'text' ),
+		'ect_hero_text'    => array( __( 'Deskripsi hero', 'eventchecklist-theme' ), __( 'Kelola timeline, daftar desain, vendor, divisi, surat-menyurat, RAB, dan proposal sponsor untuk banyak event sekaligus. Hak akses per peran dan laporan siap kirim untuk ketua event.', 'eventchecklist-theme' ), 'textarea' ),
 		'ect_cta_text'     => array( __( 'Teks tombol utama', 'eventchecklist-theme' ), __( 'Mulai gratis', 'eventchecklist-theme' ), 'text' ),
 		'ect_footer_text'  => array( __( 'Teks footer', 'eventchecklist-theme' ), __( 'Platform manajemen event untuk panitia, EO, dan komunitas.', 'eventchecklist-theme' ), 'textarea' ),
 	);

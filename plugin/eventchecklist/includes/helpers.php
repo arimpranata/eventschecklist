@@ -202,3 +202,25 @@ function ecl_template( $name, array $vars = array() ) {
 function ecl_notice_version() {
 	return (string) ecl_opt( 'notice_version', '2026-12-v1' );
 }
+
+/**
+ * Brand logo <img> (light = dark text for light backgrounds, white = for dark backgrounds).
+ *
+ * @param string $variant light|white.
+ * @param int    $height  Display height in px.
+ * @return string
+ */
+function ecl_logo( $variant = 'light', $height = 40 ) {
+	$base = 'white' === $variant ? 'logo-white' : 'logo';
+	$src  = apply_filters( 'ecl_logo_url', ECL_URL . 'assets/img/' . $base . '-480.png', $variant );
+	$src2 = apply_filters( 'ecl_logo_url_2x', ECL_URL . 'assets/img/' . $base . '-960.png', $variant );
+	$w    = (int) round( $height * 480 / 130 );
+	return sprintf(
+		'<img class="ecl-logo" src="%1$s" srcset="%1$s 1x, %2$s 2x" width="%3$d" height="%4$d" alt="%5$s" decoding="async">',
+		esc_url( $src ),
+		esc_url( $src2 ),
+		$w,
+		(int) $height,
+		esc_attr__( 'Event Check List', 'eventchecklist' )
+	);
+}

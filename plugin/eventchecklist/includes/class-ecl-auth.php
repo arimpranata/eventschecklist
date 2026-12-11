@@ -1,6 +1,6 @@
 <?php
 /**
- * Authentication: email/password register & login, Google and Facebook OAuth 2.0.
+ * Authentication: email/password register & login, Google OAuth 2.0 (OpenID Connect).
  *
  * @package EventChecklist
  */
@@ -147,7 +147,7 @@ class ECL_Auth {
 			self::back( self::page_url( 'login' ), __( 'Email/username atau kata sandi salah.', 'eventchecklist' ) );
 		}
 		delete_transient( self::ip_key() );
-		wp_safe_redirect( self::redirect_to() );
+		wp_safe_redirect( ECL_Join::after_auth_url( self::redirect_to() ) );
 		exit;
 	}
 
@@ -169,16 +169,12 @@ class ECL_Auth {
 		$name  = isset( $_POST['display_name'] ) ? sanitize_text_field( wp_unslash( $_POST['display_name'] ) ) : '';
 		$email = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
 		$pass  = isset( $_POST['password'] ) ? (string) wp_unslash( $_POST['password'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-		$age   = ! empty( $_POST['pdp_consent_age'] );
 
 		if ( strlen( $name ) < 2 || ! is_email( $email ) ) {
 			self::back( $url, __( 'Nama dan email wajib diisi dengan benar.', 'eventchecklist' ) );
 		}
 		if ( strlen( $pass ) < 8 ) {
 			self::back( $url, __( 'Kata sandi minimal 8 karakter.', 'eventchecklist' ) );
-		}
-		if ( ! $age ) {
-			self::back( $url, __( 'Mohon konfirmasi usia / persetujuan orang tua atau wali.', 'eventchecklist' ) );
 		}
 		if ( email_exists( $email ) ) {
 			self::back( self::page_url( 'login' ), __( 'Email sudah terdaftar. Silakan masuk.', 'eventchecklist' ) );
@@ -188,11 +184,17 @@ class ECL_Auth {
 			self::back( $url, $user_id->get_error_message() );
 		}
 		ECL_Repo::consent( $user_id, $email, 'register', 'account_contract' );
-		ECL_Repo::consent( $user_id, $email, 'register', 'age_confirmation' );
 		wp_set_current_user( $user_id );
 		wp_set_auth_cookie( $user_id, false, is_ssl() );
 		do_action( 'wp_login', get_userdata( $user_id )->user_login, get_userdata( $user_id ) );
-		self::back( self::page_url( 'app' ), __( 'Akun berhasil dibuat. Selamat datang!', 'eventchecklist' ), 'ok' );
+		if ( ECL_Join::$joined ) {
+			self::back( ECL_Join::after_auth_url( '' ), __( 'Akun berhasil dibuat dan Anda sudah bergabung ke event. Selamat datang!', 'eventchecklist' ), 'ok' );
+		}
+		$req = ECL_Join::request_from_post( $user_id );
+		if ( true === $req ) {
+			self::back( self::page_url( 'app' ), __( 'Akun berhasil dibuat. Permintaan bergabung sudah dikirim ke admin event; Anda akan menerima email setelah disetujui.', 'eventchecklist' ), 'ok' );
+		}
+		self::back( self::page_url( 'app' ), is_string( $req ) ? __( 'Akun berhasil dibuat.', 'eventchecklist' ) . ' ' . $req : __( 'Akun berhasil dibuat. Selamat datang!', 'eventchecklist' ), is_string( $req ) ? 'error' : 'ok' );
 	}
 
 	/**
@@ -324,15 +326,6 @@ class ECL_Auth {
 				'userinfo'  => 'https://openidconnect.googleapis.com/v1/userinfo',
 				'scope'     => 'openid email profile',
 			),
-			'facebook' => array(
-				'label'     => 'Facebook',
-				'id'        => ecl_opt( 'facebook_app_id' ),
-				'secret'    => ecl_opt( 'facebook_app_secret' ),
-				'auth'      => 'https://www.facebook.com/v19.0/dialog/oauth',
-				'token'     => 'https://graph.facebook.com/v19.0/oauth/access_token',
-				'userinfo'  => 'https://graph.facebook.com/me?fields=id,name,email',
-				'scope'     => 'email,public_profile',
-			),
 		);
 	}
 
@@ -351,7 +344,7 @@ class ECL_Auth {
 	}
 
 	/**
-	 * Callback URL for provider (add this in Google Cloud Console / Meta for Developers).
+	 * Callback URL for provider (add this in Google Cloud Console).
 	 *
 	 * @param string $provider Provider.
 	 * @return string
@@ -364,15 +357,10 @@ class ECL_Auth {
 	 * Start URL.
 	 *
 	 * @param string $provider Provider.
-	 * @param bool   $age      Age confirmed (register page).
 	 * @return string
 	 */
-	public static function start_url( $provider, $age = false ) {
-		$args = array( 'ecl_oauth' => $provider );
-		if ( $age ) {
-			$args['age'] = 1;
-		}
-		return add_query_arg( $args, home_url( '/' ) );
+	public static function start_url( $provider ) {
+		return add_query_arg( array( 'ecl_oauth' => $provider ), home_url( '/' ) );
 	}
 
 	/**
@@ -401,8 +389,7 @@ class ECL_Auth {
 		}
 		$p     = $all[ $provider ];
 		$state = wp_generate_password( 32, false );
-		$age   = ! empty( $_GET['age'] ); // phpcs:ignore WordPress.Security.NonceVerification
-		set_transient( 'ecl_oauth_' . $state, array( 'p' => $provider, 'r' => self::redirect_to(), 'a' => $age ), 10 * MINUTE_IN_SECONDS );
+		set_transient( 'ecl_oauth_' . $state, array( 'p' => $provider, 'r' => self::redirect_to() ), 10 * MINUTE_IN_SECONDS );
 		$args = array(
 			'client_id'     => $p['id'],
 			'redirect_uri'  => self::callback_url( $provider ),
@@ -467,15 +454,9 @@ class ECL_Auth {
 		);
 		$data = is_wp_error( $info ) ? array() : json_decode( wp_remote_retrieve_body( $info ), true );
 
-		if ( 'google' === $provider ) {
-			$uid      = isset( $data['sub'] ) ? $data['sub'] : '';
-			$email    = isset( $data['email'] ) ? $data['email'] : '';
-			$verified = ! empty( $data['email_verified'] );
-		} else {
-			$uid      = isset( $data['id'] ) ? $data['id'] : '';
-			$email    = isset( $data['email'] ) ? $data['email'] : '';
-			$verified = (bool) $email; // Facebook only returns confirmed emails.
-		}
+		$uid      = isset( $data['sub'] ) ? $data['sub'] : '';
+		$email    = isset( $data['email'] ) ? $data['email'] : '';
+		$verified = ! empty( $data['email_verified'] );
 		$name  = isset( $data['name'] ) ? sanitize_text_field( $data['name'] ) : '';
 		$email = sanitize_email( $email );
 		if ( ! $uid || ! $email || ! $verified ) {
@@ -494,9 +475,6 @@ class ECL_Auth {
 				if ( ! ecl_opt( 'allow_register', 1 ) ) {
 					self::back( $login, __( 'Pendaftaran sedang ditutup.', 'eventchecklist' ) );
 				}
-				if ( empty( $saved['a'] ) ) {
-					self::back( self::page_url( 'register' ), __( 'Akun baru: centang konfirmasi usia di bawah, lalu klik kembali tombol login sosial.', 'eventchecklist' ) );
-				}
 				$user_id = self::create_user( $email, $name ? $name : $email );
 				if ( is_wp_error( $user_id ) ) {
 					self::back( $login, $user_id->get_error_message() );
@@ -507,13 +485,12 @@ class ECL_Auth {
 		}
 		if ( $is_new ) {
 			ECL_Repo::consent( $user_id, $email, 'oauth_' . $provider, 'account_contract' );
-			ECL_Repo::consent( $user_id, $email, 'oauth_' . $provider, 'age_confirmation' );
 		}
 		$user = get_userdata( $user_id );
 		wp_set_current_user( $user_id );
 		wp_set_auth_cookie( $user_id, true, is_ssl() );
 		do_action( 'wp_login', $user->user_login, $user );
-		wp_safe_redirect( wp_validate_redirect( $saved['r'], self::page_url( 'app' ) ) );
+		wp_safe_redirect( ECL_Join::after_auth_url( wp_validate_redirect( $saved['r'], self::page_url( 'app' ) ) ) );
 		exit;
 	}
 }

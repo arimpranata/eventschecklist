@@ -12,9 +12,16 @@ $redirect = isset( $_GET['redirect_to'] ) ? esc_url_raw( wp_unslash( $_GET['redi
 ?>
 <div class="ecl ecl-auth">
 	<div class="ecl-auth__card">
-		<a class="ecl-brand ecl-brand--dark" href="<?php echo esc_url( home_url( '/' ) ); ?>"><span class="ecl-brand__mark"><?php echo ecl_icon( 'check' ); // phpcs:ignore ?></span><span><strong><?php esc_html_e( 'Event', 'eventchecklist' ); ?></strong><?php esc_html_e( 'Checklist', 'eventchecklist' ); ?></span></a>
+		<a class="ecl-brand ecl-brand--dark" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo ecl_logo( 'light', 48 ); // phpcs:ignore ?></a>
 		<h1><?php esc_html_e( 'Masuk ke akun Anda', 'eventchecklist' ); ?></h1>
 		<p class="ecl-sub"><?php esc_html_e( 'Kelola timeline, desain, vendor, RAB, dan sponsor event dalam satu dashboard.', 'eventchecklist' ); ?></p>
+		<?php
+		$ecl_inv = ECL_Join::pending_invite();
+		$ecl_iev = $ecl_inv ? ECL_Repo::event( $ecl_inv->event_id ) : null;
+		if ( $ecl_iev ) :
+			?>
+			<div class="ecl-invite-banner" role="status"><?php echo ecl_icon( 'users' ); // phpcs:ignore ?><div><strong><?php echo esc_html( $ecl_iev->title ); ?></strong><span><?php esc_html_e( 'Masuk, dan Anda langsung bergabung ke event ini sesuai undangan.', 'eventchecklist' ); ?></span></div></div>
+		<?php endif; ?>
 		<?php if ( ! empty( $flash ) ) : ?><div class="ecl-flash ecl-flash--<?php echo esc_attr( $flash[1] ); ?>" role="alert"><?php echo esc_html( $flash[0] ); ?></div><?php endif; ?>
 		<?php ecl_template( 'auth-social', array( 'register' => false ) ); ?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="ecl-form">

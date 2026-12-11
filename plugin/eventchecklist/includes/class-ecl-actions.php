@@ -95,7 +95,7 @@ class ECL_Actions {
 			self::deny();
 		}
 		$status = sanitize_key( self::p( 'status', 'planning' ) );
-		$color  = sanitize_hex_color( self::p( 'color', '#4f46e5' ) );
+		$color  = sanitize_hex_color( self::p( 'color', '#6029fc' ) );
 		$data   = array(
 			'title'       => sanitize_text_field( self::p( 'title' ) ),
 			'description' => wp_kses_post( self::p( 'description' ) ),
@@ -103,7 +103,8 @@ class ECL_Actions {
 			'start_date'  => self::date( self::p( 'start_date' ) ),
 			'end_date'    => self::date( self::p( 'end_date' ) ),
 			'status'      => array_key_exists( $status, ECL_Modules::event_statuses() ) ? $status : 'planning',
-			'color'       => $color ? $color : '#4f46e5',
+			'color'       => $color ? $color : '#6029fc',
+			'allow_requests' => self::p( 'allow_requests' ) ? 1 : 0,
 		);
 		if ( '' === $data['title'] ) {
 			ECL_Auth::back( wp_get_referer() ? wp_get_referer() : ECL_Frontend::url(), __( 'Nama event wajib diisi.', 'eventchecklist' ) );
@@ -196,12 +197,7 @@ class ECL_Actions {
 			ECL_Notify::invited( $event_id, $email, $role, (bool) $uid );
 		}
 		// Team-level event roles require at least the global "Team Event" role.
-		if ( $uid && in_array( $role, array( 'chair', 'admin', 'division_lead', 'team' ), true ) && ! user_can( $uid, 'ecl_team_level' ) ) {
-			$user = get_userdata( $uid );
-			if ( $user && ( in_array( 'ecl_user', $user->roles, true ) || in_array( 'subscriber', $user->roles, true ) ) ) {
-				$user->set_role( 'ecl_event_team' );
-			}
-		}
+		ECL_Join::ensure_global_role( $uid, $role );
 		ECL_Access::flush();
 		ECL_Repo::log( $event_id, 0, __( 'memperbarui anggota tim', 'eventchecklist' ) );
 		ECL_Auth::back( $back, __( 'Anggota tersimpan.', 'eventchecklist' ), 'ok' );

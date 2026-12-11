@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 $u      = wp_get_current_user();
 $muted  = (bool) get_user_meta( $u->ID, 'ecl_mute_email', true );
 $linked = array();
-foreach ( array( 'google', 'facebook' ) as $p ) {
+foreach ( array( 'google' ) as $p ) {
 	if ( get_user_meta( $u->ID, 'ecl_' . $p . '_id', true ) ) {
 		$linked[] = ucfirst( $p );
 	}

@@ -74,8 +74,16 @@ class ECL_Privacy {
 		list( $name, $contact ) = self::controller();
 		$texts = array(
 			'register'      => array(
-				'data'    => __( 'nama, alamat email, kata sandi (tersimpan terenkripsi), serta catatan waktu persetujuan', 'eventchecklist' ),
+				'data'    => __( 'nama, alamat email, kata sandi (tersimpan terenkripsi), catatan waktu persetujuan, serta (bila diisi) event yang ingin Anda ikuti dan pesan untuk admin event', 'eventchecklist' ),
 				'purpose' => __( 'membuat dan mengelola akun Anda, memberi akses ke event tempat Anda diundang, dan mengirim notifikasi tugas/deadline', 'eventchecklist' ),
+			),
+			'join_request'  => array(
+				'data'    => __( 'nama, alamat email, peran yang diminta, dan pesan Anda', 'eventchecklist' ),
+				'purpose' => __( 'meneruskan permintaan bergabung ke Ketua/Admin event yang Anda pilih agar dapat ditinjau', 'eventchecklist' ),
+			),
+			'invite_link'   => array(
+				'data'    => __( 'nama, alamat email, serta peran dan divisi yang ditetapkan oleh link undangan', 'eventchecklist' ),
+				'purpose' => __( 'menambahkan Anda sebagai anggota tim event yang mengundang', 'eventchecklist' ),
 			),
 			'member_invite' => array(
 				'data'    => __( 'alamat email anggota yang diundang, peran, dan divisi', 'eventchecklist' ),
@@ -118,7 +126,7 @@ class ECL_Privacy {
 						?>
 					</li>
 					<li><strong><?php esc_html_e( 'Jangka waktu pemrosesan:', 'eventchecklist' ); ?></strong> <?php esc_html_e( 'sejak pendaftaran sampai akun dihapus atau Anda menarik diri dari event.', 'eventchecklist' ); ?></li>
-					<li><strong><?php esc_html_e( 'Penerima:', 'eventchecklist' ); ?></strong> <?php esc_html_e( 'anggota tim event sesuai peran; penyedia hosting & email situs ini (prosesor). Login Google/Facebook berarti data akun diterima dari Google LLC/Meta Platforms yang berada di luar negeri (Pasal 56).', 'eventchecklist' ); ?></li>
+					<li><strong><?php esc_html_e( 'Penerima:', 'eventchecklist' ); ?></strong> <?php esc_html_e( 'anggota tim event sesuai peran; penyedia hosting & email situs ini (prosesor). Masuk dengan Google berarti data akun diterima dari Google LLC yang berada di luar negeri (Pasal 56).', 'eventchecklist' ); ?></li>
 					<li><strong><?php esc_html_e( 'Hak Anda:', 'eventchecklist' ); ?></strong> <?php esc_html_e( 'mengakses, memperbaiki, meminta salinan, menghapus, menarik persetujuan, dan mengajukan keberatan (Pasal 5–13), melalui menu Profil atau', 'eventchecklist' ); ?> <?php echo esc_html( $contact ); ?>. <?php esc_html_e( 'Permintaan diproses paling lama 3 × 24 jam.', 'eventchecklist' ); ?></li>
 				</ul>
 			</details>
@@ -146,7 +154,7 @@ class ECL_Privacy {
 			return;
 		}
 		$c = '<h2>Event Checklist Pro</h2>'
-			. '<p><strong>Data yang dikumpulkan:</strong> nama, email, kata sandi terenkripsi; ID akun Google/Facebook bila Anda memilih login sosial; peran & divisi dalam event; data kerja (tugas, komentar, file unggahan); nama, jabatan, dan nomor telepon anggota panitia/vendor yang diinput oleh pengurus event; catatan persetujuan (waktu, versi teks, hash IP).</p>'
+			. '<p><strong>Data yang dikumpulkan:</strong> nama, email, kata sandi terenkripsi; ID akun Google bila Anda memilih masuk dengan Google; peran & divisi dalam event; data kerja (tugas, komentar, file unggahan); nama, jabatan, dan nomor telepon anggota panitia/vendor yang diinput oleh pengurus event; catatan persetujuan (waktu, versi teks, hash IP).</p>'
 			. '<p><strong>Dasar & tujuan:</strong> pelaksanaan perjanjian layanan (UU 27/2022 Pasal 20 ayat 2 huruf b) untuk mengelola kepanitiaan event. Tidak ada pelacakan iklan, Pixel, atau Google Fonts eksternal.</p>'
 			. '<p><strong>Pihak penerima:</strong> anggota tim event sesuai hak akses; penyedia hosting/email. Login sosial melibatkan Google LLC dan Meta Platforms Inc. (transfer data lintas negara, Pasal 56).</p>'
 			. '<p><strong>Retensi:</strong> data akun selama akun aktif; data event hingga ' . (int) ecl_opt( 'retention_months', 12 ) . ' bulan setelah event selesai; log persetujuan disimpan sebagai bukti sesuai Pasal 24.</p>'
@@ -212,6 +220,23 @@ class ECL_Privacy {
 				),
 			);
 		}
+		if ( $uid ) {
+			foreach ( ECL_Join::requests( array( 'user_id' => $uid ) ) as $r ) {
+				$ev     = ECL_Repo::event( $r->event_id );
+				$data[] = array(
+					'group_id'    => 'ecl-requests',
+					'group_label' => __( 'Permintaan Bergabung', 'eventchecklist' ),
+					'item_id'     => 'ecl-request-' . $r->id,
+					'data'        => array(
+						array( 'name' => __( 'Event', 'eventchecklist' ), 'value' => $ev ? $ev->title : '#' . $r->event_id ),
+						array( 'name' => __( 'Peran', 'eventchecklist' ), 'value' => isset( $roles[ $r->role ] ) ? $roles[ $r->role ] : $r->role ),
+						array( 'name' => __( 'Pesan', 'eventchecklist' ), 'value' => $r->message ),
+						array( 'name' => __( 'Status', 'eventchecklist' ), 'value' => $r->status ),
+						array( 'name' => __( 'Waktu', 'eventchecklist' ), 'value' => $r->created_at ),
+					),
+				);
+			}
+		}
 		$consents = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . ECL_Install::table( 'consents' ) . ' WHERE email = %s OR (user_id > 0 AND user_id = %d)', strtolower( $email ), $uid ) ); // phpcs:ignore WordPress.DB
 		foreach ( $consents as $c ) {
 			$data[] = array(
@@ -272,6 +297,7 @@ class ECL_Privacy {
 		if ( $uid ) {
 			$removed += (int) $wpdb->query( $wpdb->prepare( 'UPDATE ' . ECL_Install::table( 'activity' ) . " SET message = %s WHERE user_id = %d AND type = 'comment'", __( '[komentar dihapus atas permintaan pemilik data]', 'eventchecklist' ), $uid ) ); // phpcs:ignore WordPress.DB
 			$wpdb->query( $wpdb->prepare( 'UPDATE ' . ECL_Install::table( 'activity' ) . ' SET user_id = 0 WHERE user_id = %d', $uid ) ); // phpcs:ignore WordPress.DB
+			$removed += (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM ' . ECL_Install::table( 'requests' ) . ' WHERE user_id = %d', $uid ) ); // phpcs:ignore WordPress.DB
 			foreach ( array( 'google', 'facebook' ) as $p ) {
 				if ( delete_user_meta( $uid, 'ecl_' . $p . '_id' ) ) {
 					++$removed;

@@ -63,6 +63,19 @@
 		b.addEventListener('click', function (e) { if (!window.confirm(cfg.i18n.confirm || 'Yakin?')) { e.preventDefault(); } });
 	});
 
+	// Copy to clipboard.
+	$$('[data-ecl-copy]').forEach(function (b) {
+		b.addEventListener('click', function () {
+			var v = b.getAttribute('data-ecl-copy'), t = b.textContent;
+			var done = function () { b.textContent = '\u2713 Tersalin'; setTimeout(function () { b.textContent = t; }, 1800); };
+			if (navigator.clipboard && window.isSecureContext) {
+				navigator.clipboard.writeText(v).then(done);
+			} else {
+				var i = b.parentNode.querySelector('input'); if (i) { i.select(); document.execCommand('copy'); done(); }
+			}
+		});
+	});
+
 	// Range output.
 	$$('[data-ecl-range]').forEach(function (r) {
 		var o = r.parentNode.querySelector('output');
@@ -149,22 +162,6 @@
 		z.addEventListener('drop', function (e) { e.preventDefault(); if (e.dataTransfer.files.length) { input.files = e.dataTransfer.files; render(); } });
 		input.addEventListener('change', render);
 	});
-
-	// Register: social buttons require age confirmation.
-	var age = $('[data-ecl-age]');
-	if (age) {
-		var sync = function () {
-			$$('[data-ecl-social]').forEach(function (a) {
-				a.classList.toggle('is-disabled', !age.checked);
-				a.setAttribute('aria-disabled', age.checked ? 'false' : 'true');
-				a.href = age.checked ? a.getAttribute('data-ecl-social') : '#';
-			});
-		};
-		age.addEventListener('change', sync); sync();
-		$$('[data-ecl-social]').forEach(function (a) {
-			a.addEventListener('click', function (e) { if (!age.checked) { e.preventDefault(); age.focus(); age.closest('label').classList.add('is-shake'); setTimeout(function () { age.closest('label').classList.remove('is-shake'); }, 600); } });
-		});
-	}
 
 	// Gantt: zoom (day/week/month) and jump to today.
 	$$('[data-ecl-gantt]').forEach(function (g) {

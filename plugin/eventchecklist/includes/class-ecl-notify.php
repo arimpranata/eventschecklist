@@ -43,7 +43,7 @@ class ECL_Notify {
 		$html = '<div style="font-family:Segoe UI,Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#0f172a">'
 			. '<p style="font-size:13px;color:#64748b;margin:0 0 16px">' . esc_html( $site ) . ' · Event Checklist</p>'
 			. $body
-			. ( $cta ? '<p style="margin:24px 0"><a href="' . esc_url( $cta ) . '" style="background:#4f46e5;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600">' . esc_html( $cta_txt ) . '</a></p>' : '' )
+			. ( $cta ? '<p style="margin:24px 0"><a href="' . esc_url( $cta ) . '" style="background:#6029fc;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600">' . esc_html( $cta_txt ) . '</a></p>' : '' )
 			. '<p style="font-size:12px;color:#94a3b8;margin-top:32px">' . esc_html__( 'Anda menerima email ini karena terdaftar sebagai anggota tim event. Atur notifikasi di profil atau hubungi admin event.', 'eventchecklist' ) . '</p></div>';
 		wp_mail( $to, '[' . $site . '] ' . $subject, $html, array( 'Content-Type: text/html; charset=UTF-8' ) );
 	}
@@ -124,7 +124,7 @@ class ECL_Notify {
 		}
 		$body = '<h2 style="margin:0 0 8px;font-size:20px">' . esc_html__( 'Anda diundang ke tim event', 'eventchecklist' ) . '</h2>'
 			. '<p>' . esc_html( wp_get_current_user()->display_name ) . ' ' . esc_html__( 'menambahkan Anda ke', 'eventchecklist' ) . ' <strong>' . esc_html( $ev->title ) . '</strong> ' . esc_html__( 'sebagai', 'eventchecklist' ) . ' <strong>' . esc_html( isset( $roles[ $role ] ) ? $roles[ $role ] : $role ) . '</strong>.</p>'
-			. ( $exists ? '' : '<p>' . esc_html__( 'Buat akun dengan email ini (atau login Google/Facebook dengan email yang sama) untuk bergabung.', 'eventchecklist' ) . '</p>' );
+			. ( $exists ? '' : '<p>' . esc_html__( 'Buat akun dengan email ini (atau masuk dengan Google memakai email yang sama) untuk bergabung.', 'eventchecklist' ) . '</p>' );
 		self::send( $email, __( 'Undangan tim:', 'eventchecklist' ) . ' ' . $ev->title, $body, $exists ? ECL_Frontend::url( array( 'ecl_event' => $event_id ) ) : ECL_Auth::page_url( 'register' ), $exists ? __( 'Buka event', 'eventchecklist' ) : __( 'Daftar sekarang', 'eventchecklist' ) );
 	}
 
