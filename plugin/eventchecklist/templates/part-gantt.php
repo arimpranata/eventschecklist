@@ -111,7 +111,7 @@ $t_ev_e  = $ev_s ? $off( $ev_e ) : null;
 	</div>
 
 	<?php if ( $any_edit ) : ?>
-		<p class="ecl-g__help" id="ecl-g-help"><?php esc_html_e( 'Geser bar untuk memindahkan jadwal, tarik ujung kiri/kanan untuk mengubah tanggal mulai atau deadline. Dengan keyboard: fokus pada bar, lalu ← → memindahkan 1 hari, Shift + ← → mengubah deadline.', 'eventchecklist' ); ?></p>
+		<p class="ecl-g__help" id="ecl-g-help"><?php esc_html_e( 'Geser bar untuk memindahkan jadwal, tarik ujung kiri/kanan untuk mengubah tanggal mulai atau deadline. Tarik titik kecil di sisi kanan belah ketupat untuk menjadikannya rentang tanggal. Dengan keyboard: fokus pada bar, lalu ← → memindahkan 1 hari, Shift + ← → mengubah deadline.', 'eventchecklist' ); ?></p>
 	<?php endif; ?>
 	<div class="ecl-g__scroll" tabindex="0" aria-label="<?php esc_attr_e( 'Garis waktu, geser ke samping untuk melihat tanggal lain', 'eventchecklist' ); ?>">
 		<div class="ecl-g__grid">
@@ -190,7 +190,7 @@ $t_ev_e  = $ev_s ? $off( $ev_e ) : null;
 						</div>
 						<div class="ecl-g__lane">
 							<?php if ( $ms ) : ?>
-								<a class="ecl-g__ms<?php echo $editable ? ' is-edit' : ''; ?>"<?php echo $drag; // phpcs:ignore ?> href="<?php echo esc_url( $url ); ?>" style="--x:<?php echo (int) $x; ?>;--c:<?php echo esc_attr( $st['color'] ); ?>" title="<?php echo esc_attr( $tip ); ?>" aria-label="<?php echo esc_attr( $tip ); ?>"></a>
+								<a class="ecl-g__ms<?php echo $editable ? ' is-edit' : ''; ?>"<?php echo $drag; // phpcs:ignore ?> href="<?php echo esc_url( $url ); ?>" style="--x:<?php echo (int) $x; ?>;--c:<?php echo esc_attr( $st['color'] ); ?>" title="<?php echo esc_attr( $tip ); ?>" aria-label="<?php echo esc_attr( $tip ); ?>"><?php if ( $editable && isset( $def['fields']['start_date'] ) ) : ?><i class="ecl-g__h ecl-g__h--ms" data-h="r" aria-hidden="true"></i><?php endif; ?></a>
 							<?php else : ?>
 								<a class="ecl-g__b<?php echo $editable ? ' is-edit' : ''; ?>"<?php echo $drag; // phpcs:ignore ?> href="<?php echo esc_url( $url ); ?>" style="--x:<?php echo (int) $x; ?>;--w:<?php echo (int) $w; ?>;--c:<?php echo esc_attr( $st['color'] ); ?>" title="<?php echo esc_attr( $tip ); ?>" aria-label="<?php echo esc_attr( $tip ); ?>">
 									<span style="width:<?php echo (int) max( 0, $p ); ?>%"></span>

@@ -79,10 +79,10 @@ $export    = wp_nonce_url( admin_url( 'admin-post.php?action=ecl_export_csv&even
 	</div>
 	<div class="ecl-head__act">
 		<div class="ecl-seg" role="group" aria-label="<?php esc_attr_e( 'Tampilan', 'eventchecklist' ); ?>">
-			<a class="<?php echo 'list' === $layout ? 'is-on' : ''; ?>" href="<?php echo esc_url( ECL_Frontend::url( array_merge( $base, $filter, array( 'ecl_layout' => 'list' ) ) ) ); ?>" title="<?php esc_attr_e( 'Tabel', 'eventchecklist' ); ?>"><?php echo ecl_icon( 'list' ); // phpcs:ignore ?></a>
-			<a class="<?php echo 'board' === $layout ? 'is-on' : ''; ?>" href="<?php echo esc_url( ECL_Frontend::url( array_merge( $base, $filter, array( 'ecl_layout' => 'board' ) ) ) ); ?>" title="<?php esc_attr_e( 'Board', 'eventchecklist' ); ?>"><?php echo ecl_icon( 'board' ); // phpcs:ignore ?></a>
+			<a class="<?php echo 'list' === $layout ? 'is-on' : ''; ?>" href="<?php echo esc_url( ECL_Frontend::url( array_merge( $base, $filter, array( 'ecl_layout' => 'list' ) ) ) ); ?>" title="<?php esc_attr_e( 'Tabel', 'eventchecklist' ); ?>"><?php echo ecl_icon( 'list' ); // phpcs:ignore ?><span><?php esc_html_e( 'Tabel', 'eventchecklist' ); ?></span></a>
+			<a class="<?php echo 'board' === $layout ? 'is-on' : ''; ?>" href="<?php echo esc_url( ECL_Frontend::url( array_merge( $base, $filter, array( 'ecl_layout' => 'board' ) ) ) ); ?>" title="<?php esc_attr_e( 'Board', 'eventchecklist' ); ?>"><?php echo ecl_icon( 'board' ); // phpcs:ignore ?><span><?php esc_html_e( 'Board', 'eventchecklist' ); ?></span></a>
 			<?php if ( $can_gantt ) : ?>
-				<a class="<?php echo 'gantt' === $layout ? 'is-on' : ''; ?>" href="<?php echo esc_url( ECL_Frontend::url( array_merge( $base, $filter, array( 'ecl_layout' => 'gantt' ) ) ) ); ?>" title="<?php esc_attr_e( 'Garis waktu', 'eventchecklist' ); ?>"><?php echo ecl_icon( 'gantt' ); // phpcs:ignore ?></a>
+				<a class="<?php echo 'gantt' === $layout ? 'is-on' : ''; ?>" href="<?php echo esc_url( ECL_Frontend::url( array_merge( $base, $filter, array( 'ecl_layout' => 'gantt' ) ) ) ); ?>" title="<?php esc_attr_e( 'Garis waktu', 'eventchecklist' ); ?>"><?php echo ecl_icon( 'gantt' ); // phpcs:ignore ?><span><?php esc_html_e( 'Garis waktu', 'eventchecklist' ); ?></span></a>
 			<?php endif; ?>
 		</div>
 		<a class="ecl-btn" href="<?php echo esc_url( $export ); ?>"><?php echo ecl_icon( 'download' ); // phpcs:ignore ?> CSV</a>

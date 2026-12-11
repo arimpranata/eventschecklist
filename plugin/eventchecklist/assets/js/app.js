@@ -224,7 +224,15 @@
 		var range = function (x, w) { return w <= 1 ? nice(x) : nice(x) + ' – ' + nice(x + w - 1); };
 		var dw = function () { return parseFloat(getComputedStyle(g).getPropertyValue('--dw')) || 16; };
 
+		var toBar = function (el) {
+			el.classList.remove('ecl-g__ms'); el.classList.add('ecl-g__b');
+			var ms = el.querySelector('.ecl-g__h--ms'); if (ms) { ms.remove(); }
+			var fill = document.createElement('span'), pct = parseInt(el.getAttribute('data-pct'), 10);
+			fill.style.width = Math.max(0, pct) + '%'; el.appendChild(fill);
+			['l', 'r'].forEach(function (k) { var h = document.createElement('i'); h.className = 'ecl-g__h ecl-g__h--' + k; h.setAttribute('data-h', k); h.setAttribute('aria-hidden', 'true'); el.appendChild(h); });
+		};
 		var paint = function (el, x, w) {
+			if (w > 1 && el.classList.contains('ecl-g__ms')) { toBar(el); }
 			el.style.setProperty('--x', x);
 			if (el.classList.contains('ecl-g__b')) { el.style.setProperty('--w', w); }
 			var lane = el.parentNode, txt = lane.querySelector('.ecl-g__txt');

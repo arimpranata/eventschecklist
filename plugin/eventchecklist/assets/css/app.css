@@ -217,7 +217,8 @@
 
 /* ---------- Module list ---------- */
 .ecl-seg { display: inline-flex; border: 1px solid var(--ecl-line); border-radius: 10px; overflow: hidden; background: #fff; }
-.ecl-seg a { padding: 7px 10px; color: var(--ecl-muted) !important; display: grid; }
+.ecl-seg a { padding: 7px 11px; color: var(--ecl-muted) !important; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.ecl-seg a + a { border-left: 1px solid var(--ecl-line); }
 .ecl-seg a.is-on { background: var(--ecl-text); color: #fff !important; }
 .ecl-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
 .ecl-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid var(--ecl-line); border-radius: 99px; background: #fff; color: var(--ecl-text) !important; font-size: 12.5px; font-weight: 500; text-decoration: none !important; }
@@ -483,6 +484,9 @@
 .ecl-g__h--r { right: 0; }
 .ecl-g__h::after { content: ""; position: absolute; top: 6px; bottom: 6px; left: 4px; width: 2px; border-radius: 2px; background: rgba(255, 255, 255, .9); box-shadow: 0 0 0 1px rgba(15, 23, 42, .25); opacity: 0; transition: opacity .15s; }
 .ecl-g__b:hover .ecl-g__h::after, .ecl-g__b:focus-visible .ecl-g__h::after, .ecl-g__b.is-drag .ecl-g__h::after { opacity: 1; }
+.ecl-g__h--ms { top: -6px; right: -6px; left: auto; bottom: auto; width: 12px; height: 12px; border-radius: 50%; background: var(--ecl-surface); box-shadow: 0 0 0 2px var(--c); cursor: ew-resize; opacity: 0; transition: opacity .15s; }
+.ecl-g__h--ms::after { display: none; }
+.ecl-g__ms:hover .ecl-g__h--ms, .ecl-g__ms:focus-visible .ecl-g__h--ms, .ecl-g__ms.is-drag .ecl-g__h--ms { opacity: 1; }
 .ecl-g__b.is-drag, .ecl-g__ms.is-drag { cursor: grabbing; box-shadow: 0 6px 18px rgba(15, 23, 42, .25), 0 0 0 2px var(--ecl-brand); z-index: 5; transition: none; }
 .ecl-g__b.is-saving, .ecl-g__ms.is-saving { opacity: .6; }
 .ecl-g.is-dragging, .ecl-g.is-dragging * { user-select: none; -webkit-user-select: none; }
@@ -493,6 +497,7 @@
 @media (prefers-reduced-motion: reduce) { .ecl-g__b { transition: none; } }
 @media (max-width: 900px) {
 	.ecl-g { --lw: 168px; }
+	.ecl-seg a span { display: none; }
 	.ecl-g__lab { padding: 8px 10px; }
 	.ecl-g__lab .ecl-avatar { display: none; }
 	.ecl-g__lab a { font-size: 13px; }

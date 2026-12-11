@@ -111,7 +111,12 @@ class ECL_Templates_Seed {
 			$add(
 				'design',
 				$d[0],
-				array( 'deadline' => self::h( $day, $d[3] ), 'division_id' => $div['pubdes'], 'priority' => $d[5] ),
+				array(
+					'start_date'  => self::h( $day, $d[3] - ( 'high' === $d[5] ? 10 : 6 ) ), // Brief masuk: lead time before the deadline.
+					'deadline'    => self::h( $day, $d[3] ),
+					'division_id' => $div['pubdes'],
+					'priority'    => $d[5],
+				),
 				array( 'design_type' => $d[1], 'dimension' => $d[2], 'channel' => $d[4], 'revision' => 0 )
 			);
 		}
