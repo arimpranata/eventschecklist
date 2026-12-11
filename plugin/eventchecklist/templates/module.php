@@ -16,7 +16,9 @@ $f_user   = absint( ECL_Frontend::q( 'ecl_user' ) );
 $f_search = ECL_Frontend::q( 'ecl_s' );
 $f_late   = '1' === ECL_Frontend::q( 'ecl_late' );
 $layout   = ECL_Frontend::q( 'ecl_layout' );
-$layout   = in_array( $layout, array( 'list', 'board' ), true ) ? $layout : ( ! empty( $def['board'] ) ? 'board' : 'list' );
+$can_gantt = isset( $def['fields']['deadline'] ) && empty( $def['roster'] );
+$layouts   = $can_gantt ? array( 'list', 'board', 'gantt' ) : array( 'list', 'board' );
+$layout    = in_array( $layout, $layouts, true ) ? $layout : ( 'timeline' === $module ? 'gantt' : ( ! empty( $def['board'] ) ? 'board' : 'list' ) );
 
 $args = ECL_Access::scope_query(
 	$event->id,
@@ -79,6 +81,9 @@ $export    = wp_nonce_url( admin_url( 'admin-post.php?action=ecl_export_csv&even
 		<div class="ecl-seg" role="group" aria-label="<?php esc_attr_e( 'Tampilan', 'eventchecklist' ); ?>">
 			<a class="<?php echo 'list' === $layout ? 'is-on' : ''; ?>" href="<?php echo esc_url( ECL_Frontend::url( array_merge( $base, $filter, array( 'ecl_layout' => 'list' ) ) ) ); ?>" title="<?php esc_attr_e( 'Tabel', 'eventchecklist' ); ?>"><?php echo ecl_icon( 'list' ); // phpcs:ignore ?></a>
 			<a class="<?php echo 'board' === $layout ? 'is-on' : ''; ?>" href="<?php echo esc_url( ECL_Frontend::url( array_merge( $base, $filter, array( 'ecl_layout' => 'board' ) ) ) ); ?>" title="<?php esc_attr_e( 'Board', 'eventchecklist' ); ?>"><?php echo ecl_icon( 'board' ); // phpcs:ignore ?></a>
+			<?php if ( $can_gantt ) : ?>
+				<a class="<?php echo 'gantt' === $layout ? 'is-on' : ''; ?>" href="<?php echo esc_url( ECL_Frontend::url( array_merge( $base, $filter, array( 'ecl_layout' => 'gantt' ) ) ) ); ?>" title="<?php esc_attr_e( 'Garis waktu', 'eventchecklist' ); ?>"><?php echo ecl_icon( 'gantt' ); // phpcs:ignore ?></a>
+			<?php endif; ?>
 		</div>
 		<a class="ecl-btn" href="<?php echo esc_url( $export ); ?>"><?php echo ecl_icon( 'download' ); // phpcs:ignore ?> CSV</a>
 		<?php if ( $can_create ) : ?>
@@ -132,6 +137,8 @@ $export    = wp_nonce_url( admin_url( 'admin-post.php?action=ecl_export_csv&even
 			<a class="ecl-btn ecl-btn--primary" href="<?php echo esc_url( ECL_Frontend::url( array_merge( $base, array( 'ecl_do' => 'new' ) ) ) ); ?>"><?php echo ecl_icon( 'plus' ); // phpcs:ignore ?> <?php echo esc_html( sprintf( /* translators: %s singular */ __( 'Tambah %s', 'eventchecklist' ), $def['singular'] ) ); ?></a>
 		<?php endif; ?>
 	</div>
+<?php elseif ( 'gantt' === $layout ) : ?>
+	<?php ecl_template( 'part-gantt', array( 'event' => $event, 'module' => $module, 'def' => $def, 'items' => $items, 'ctx' => $ctx, 'base' => $base, 'filter' => $filter ) ); ?>
 <?php elseif ( 'board' === $layout ) : ?>
 	<div class="ecl-board">
 		<?php foreach ( $def['statuses'] as $sk => $s ) : ?>

@@ -159,6 +159,46 @@
 		});
 	}
 
+	// Gantt: zoom (day/week/month) and jump to today.
+	$$('[data-ecl-gantt]').forEach(function (g) {
+		var sc = g.querySelector('.ecl-g__scroll');
+		var today = parseInt(g.getAttribute('data-today'), 10) || 0;
+		var dw = function () { return parseFloat(getComputedStyle(g).getPropertyValue('--dw')) || 16; };
+		var lw = function () { return parseFloat(getComputedStyle(g).getPropertyValue('--lw')) || 0; };
+		var n = parseInt(getComputedStyle(g).getPropertyValue('--n'), 10) || 1;
+		// Stretch days so the chart always fills the available width.
+		var fit = function () {
+			g.style.removeProperty('--dw');
+			var avail = sc.clientWidth - lw();
+			if (dw() * n < avail) { g.style.setProperty('--dw', (avail / n) + 'px'); }
+		};
+		window.addEventListener('resize', fit);
+		var toToday = function (smooth) {
+			var x = today * dw() - (sc.clientWidth - lw()) * 0.3;
+			sc.scrollTo({ left: Math.max(0, x), behavior: smooth ? 'smooth' : 'auto' });
+		};
+		var setZoom = function (z, keep) {
+			var center = (sc.scrollLeft + (sc.clientWidth - lw()) / 2) / dw();
+			g.setAttribute('data-zoom', z);
+			fit();
+			$$('[data-zoom]', g).forEach(function (b) { if (b.tagName === 'BUTTON') { b.classList.toggle('is-on', b.getAttribute('data-zoom') === z); b.setAttribute('aria-pressed', b.getAttribute('data-zoom') === z ? 'true' : 'false'); } });
+			if (keep) { sc.scrollLeft = Math.max(0, center * dw() - (sc.clientWidth - lw()) / 2); }
+		};
+		var saved = null;
+		try { saved = localStorage.getItem('ecl_gantt_zoom'); } catch (e) {}
+		setZoom(saved && /^(day|week|month)$/.test(saved) ? saved : g.getAttribute('data-zoom'), false);
+		toToday(false);
+		$$('button[data-zoom]', g).forEach(function (b) {
+			b.addEventListener('click', function () {
+				var z = b.getAttribute('data-zoom');
+				setZoom(z, true);
+				try { localStorage.setItem('ecl_gantt_zoom', z); } catch (e) {}
+			});
+		});
+		var t = g.querySelector('[data-ecl-today]');
+		if (t) { t.addEventListener('click', function () { toToday(true); }); }
+	});
+
 	// Print.
 	$$('[data-ecl-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
 })();
