@@ -1,0 +1,68 @@
+<?php
+/**
+ * Dashboard home: my events + my tasks.
+ *
+ * @package EventChecklist
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+$user     = wp_get_current_user();
+$events   = ECL_Repo::events_for_user( $user->ID );
+$statuses = ECL_Modules::event_statuses();
+$roles    = ECL_Modules::event_roles();
+$hour     = (int) current_time( 'G' );
+$greet    = $hour < 11 ? __( 'Selamat pagi', 'eventchecklist' ) : ( $hour < 15 ? __( 'Selamat siang', 'eventchecklist' ) : ( $hour < 19 ? __( 'Selamat sore', 'eventchecklist' ) : __( 'Selamat malam', 'eventchecklist' ) ) );
+?>
+<header class="ecl-head">
+	<div>
+		<p class="ecl-eyebrow"><?php echo esc_html( date_i18n( 'l, j F Y' ) ); ?></p>
+		<h1><?php echo esc_html( $greet . ', ' . ( $user->first_name ? $user->first_name : $user->display_name ) ); ?></h1>
+		<p class="ecl-sub"><?php esc_html_e( 'Pantau seluruh event, tugas, dan deadline Anda dalam satu tempat.', 'eventchecklist' ); ?></p>
+	</div>
+	<?php if ( ECL_Access::can_create_event() ) : ?>
+		<a class="ecl-btn ecl-btn--primary" href="<?php echo esc_url( ECL_Frontend::url( array( 'ecl_view' => 'new-event' ) ) ); ?>"><?php echo ecl_icon( 'plus' ); // phpcs:ignore ?> <?php esc_html_e( 'Event Baru', 'eventchecklist' ); ?></a>
+	<?php endif; ?>
+</header>
+
+<div class="ecl-grid ecl-grid--home">
+	<section class="ecl-card ecl-span-2">
+		<div class="ecl-card__h"><h2><?php esc_html_e( 'Event Saya', 'eventchecklist' ); ?></h2><span class="ecl-muted"><?php echo (int) count( $events ); ?> event</span></div>
+		<?php if ( ! $events ) : ?>
+			<div class="ecl-empty">
+				<?php echo ecl_icon( 'calendar' ); // phpcs:ignore ?>
+				<p><?php echo ECL_Access::can_create_event() ? esc_html__( 'Belum ada event. Mulai dengan membuat event pertama — Anda bisa memakai template checklist standar.', 'eventchecklist' ) : esc_html__( 'Anda belum tergabung di event mana pun. Minta Admin Event mengundang email Anda.', 'eventchecklist' ); ?></p>
+			</div>
+		<?php else : ?>
+			<div class="ecl-events">
+				<?php
+				foreach ( $events as $e ) :
+					$sum  = ECL_Reports::summary( $e->id );
+					$left = ecl_days_left( $e->start_date );
+					$st   = isset( $statuses[ $e->status ] ) ? $statuses[ $e->status ] : array( $e->status, '#64748b' );
+					$r    = ECL_Access::role( $e->id );
+					?>
+					<a class="ecl-ev" href="<?php echo esc_url( ECL_Frontend::url( array( 'ecl_event' => $e->id ) ) ); ?>" style="--ev:<?php echo esc_attr( $e->color ); ?>">
+						<span class="ecl-ev__top">
+							<?php echo ecl_badge( $st[0], $st[1] ); // phpcs:ignore ?>
+							<small><?php echo esc_html( 'superadmin' === $r ? __( 'Administrator', 'eventchecklist' ) : ( isset( $roles[ $r ] ) ? $roles[ $r ] : '' ) ); ?></small>
+						</span>
+						<strong class="ecl-ev__t"><?php echo esc_html( $e->title ); ?></strong>
+						<span class="ecl-ev__meta"><?php echo ecl_icon( 'calendar' ); // phpcs:ignore ?> <?php echo esc_html( ecl_date( $e->start_date ) ); ?><?php echo $e->venue ? ' · ' . esc_html( $e->venue ) : ''; ?></span>
+						<span class="ecl-ev__prog"><?php echo ecl_bar( $sum['overall']['pct'], $e->color ); // phpcs:ignore ?><b><?php echo (int) $sum['overall']['pct']; ?>%</b></span>
+						<span class="ecl-ev__stats">
+							<span><b><?php echo (int) $sum['overall']['done']; ?></b>/<?php echo (int) $sum['overall']['total']; ?> <?php esc_html_e( 'selesai', 'eventchecklist' ); ?></span>
+							<?php if ( $sum['overall']['overdue'] ) : ?><span class="is-late"><b><?php echo (int) $sum['overall']['overdue']; ?></b> <?php esc_html_e( 'telat', 'eventchecklist' ); ?></span><?php endif; ?>
+							<?php if ( null !== $left && $left >= 0 ) : ?><span><b>H-<?php echo (int) $left; ?></b></span><?php endif; ?>
+						</span>
+					</a>
+				<?php endforeach; ?>
+			</div>
+		<?php endif; ?>
+	</section>
+
+	<section class="ecl-card">
+		<div class="ecl-card__h"><h2><?php esc_html_e( 'Tugas Saya', 'eventchecklist' ); ?></h2></div>
+		<?php ecl_template( 'part-my-tasks', array( 'limit' => 12 ) ); ?>
+	</section>
+</div>
