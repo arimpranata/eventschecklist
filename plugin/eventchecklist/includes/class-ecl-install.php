@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class ECL_Install {
 
-	const DB_VERSION = '1.3.0';
+	const DB_VERSION = '1.3.1';
 
 	/**
 	 * Activation.
@@ -49,6 +49,15 @@ class ECL_Install {
 				$opts['brand_color'] = '#6029fc';
 			}
 			unset( $opts['facebook_app_id'], $opts['facebook_app_secret'] );
+			if ( version_compare( (string) get_option( 'ecl_db_version', '0' ), '1.3.1', '<' ) ) {
+				// 1.3.1: full IPs in the access log, kept 180 days; the notice text
+				// changed, so its version moves on (recorded with each consent).
+				$opts['log_full_ip']        = 1;
+				$opts['log_retention_days'] = 180;
+				if ( empty( $opts['notice_version'] ) || '2026-12-v1' === $opts['notice_version'] ) {
+					$opts['notice_version'] = '2026-12-v2';
+				}
+			}
 			update_option( 'ecl_settings', $opts );
 			self::sync_global_roles();
 			update_option( 'ecl_db_version', self::DB_VERSION );

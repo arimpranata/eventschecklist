@@ -4,9 +4,10 @@
  * denied access, downloads, every form action and API change.
  *
  * Personal data note (UU 27/2022): IP address and device are personal data
- * (Penjelasan Pasal 4). IPs are shortened by default, the device is stored as
- * a short label (browser · OS) instead of the full user agent, and rows are
- * deleted after the retention period set in Pengaturan.
+ * (Penjelasan Pasal 4). Full IPs are kept for security audits (can be switched
+ * to shortened IPs), the device is stored as a short label (browser · OS)
+ * instead of the full user agent, and rows are deleted after the retention
+ * period set in Pengaturan (default 180 days).
  *
  * @package EventChecklist
  */
@@ -71,7 +72,7 @@ class ECL_Log {
 	 */
 	public static function ip() {
 		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		if ( ! $ip || ecl_opt( 'log_full_ip', 0 ) ) {
+		if ( ! $ip || ecl_opt( 'log_full_ip', 1 ) ) {
 			return substr( $ip, 0, 45 );
 		}
 		if ( false !== strpos( $ip, ':' ) ) {

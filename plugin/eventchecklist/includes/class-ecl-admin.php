@@ -136,7 +136,7 @@ class ECL_Admin {
 			'google_client_id'   => sanitize_text_field( $in['google_client_id'] ?? '' ),
 			'controller_name'    => sanitize_text_field( $in['controller_name'] ?? '' ),
 			'controller_contact' => sanitize_text_field( $in['controller_contact'] ?? '' ),
-			'notice_version'     => sanitize_text_field( $in['notice_version'] ?? '2026-12-v1' ),
+			'notice_version'     => sanitize_text_field( $in['notice_version'] ?? '2026-12-v2' ),
 			'brand_color'        => sanitize_hex_color( $in['brand_color'] ?? '#6029fc' ) ? sanitize_hex_color( $in['brand_color'] ) : '#6029fc',
 			'gh_repo'            => preg_match( '#^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$#', trim( (string) ( $in['gh_repo'] ?? '' ) ) ) ? trim( $in['gh_repo'] ) : ECL_Updater::DEFAULT_REPO,
 		);
@@ -434,9 +434,9 @@ class ECL_Admin {
 						);
 						self::row(
 							__( 'Simpan alamat IP lengkap', 'eventchecklist' ),
-							__( 'Mati (disarankan): IP disamarkan, misalnya <code>103.20.14.0</code>. Nyalakan hanya bila perlu menelusuri insiden keamanan.', 'eventchecklist' ),
+							__( 'Nyala (bawaan): IP lengkap disimpan untuk menelusuri insiden keamanan dan dihapus bersama riwayat setelah masa simpan. Matikan untuk menyamarkan IP, misalnya <code>103.20.14.0</code>. Ubah juga versi teks pemberitahuan bila diganti.', 'eventchecklist' ),
 							static function () use ( $get ) {
-								self::toggle( 'ecl_settings[log_full_ip]', (bool) $get( 'log_full_ip', 0 ), __( 'Simpan alamat IP lengkap', 'eventchecklist' ) );
+								self::toggle( 'ecl_settings[log_full_ip]', (bool) $get( 'log_full_ip', 1 ), __( 'Simpan alamat IP lengkap', 'eventchecklist' ) );
 							}
 						);
 						self::row(
@@ -444,7 +444,7 @@ class ECL_Admin {
 							__( 'Ubah setiap kali teks pemberitahuan atau kebijakan privasi berubah. Versi ini tercatat di Log PDP sebagai bukti (Pasal 24).', 'eventchecklist' ),
 							static function () use ( $get ) {
 								?>
-								<input id="ecla-nv" type="text" name="ecl_settings[notice_version]" value="<?php echo esc_attr( $get( 'notice_version', '2026-12-v1' ) ); ?>">
+								<input id="ecla-nv" type="text" name="ecl_settings[notice_version]" value="<?php echo esc_attr( $get( 'notice_version', '2026-12-v2' ) ); ?>">
 								<?php
 							},
 							'ecla-nv'

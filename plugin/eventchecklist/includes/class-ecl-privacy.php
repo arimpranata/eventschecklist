@@ -126,8 +126,12 @@ class ECL_Privacy {
 			<li><strong><?php esc_html_e( 'Penerima:', 'eventchecklist' ); ?></strong> <?php esc_html_e( 'anggota tim event sesuai peran; penyedia hosting & email situs ini (prosesor). Masuk dengan Google berarti data akun diterima dari Google LLC yang berada di luar negeri (Pasal 56).', 'eventchecklist' ); ?></li>
 			<li><strong><?php esc_html_e( 'Riwayat akses:', 'eventchecklist' ); ?></strong>
 				<?php
-				/* translators: %d days */
-				printf( esc_html__( 'waktu masuk/keluar, halaman yang dibuka, aksi, alamat IP (disamarkan), dan jenis perangkat dicatat untuk keamanan akun selama %d hari.', 'eventchecklist' ), (int) ecl_opt( 'log_retention_days', 180 ) );
+				printf(
+					/* translators: 1 IP wording 2 days */
+					esc_html__( 'waktu masuk/keluar, halaman yang dibuka, aksi, %1$s, dan jenis perangkat dicatat untuk keamanan sistem dan akun (kepentingan yang sah, Pasal 20 ayat 2 huruf f), disimpan %2$d hari lalu dihapus otomatis.', 'eventchecklist' ),
+					ecl_opt( 'log_full_ip', 1 ) ? esc_html__( 'alamat IP', 'eventchecklist' ) : esc_html__( 'alamat IP (disamarkan)', 'eventchecklist' ),
+					(int) ecl_opt( 'log_retention_days', 180 )
+				);
 				?>
 			</li>
 			<li><strong><?php esc_html_e( 'Hak Anda:', 'eventchecklist' ); ?></strong> <?php esc_html_e( 'mengakses, memperbaiki, meminta salinan, menghapus, menarik persetujuan, dan mengajukan keberatan (Pasal 5–13), melalui menu Profil atau', 'eventchecklist' ); ?> <?php echo esc_html( $contact ); ?>. <?php esc_html_e( 'Permintaan diproses paling lama 3 × 24 jam.', 'eventchecklist' ); ?></li>
@@ -200,7 +204,7 @@ class ECL_Privacy {
 			. '<p><strong>Data yang dikumpulkan:</strong> nama, email, kata sandi terenkripsi; ID akun Google bila Anda memilih masuk dengan Google; peran & divisi dalam event; data kerja (tugas, komentar, file unggahan); nama, jabatan, dan nomor telepon anggota panitia/vendor yang diinput oleh pengurus event; catatan persetujuan (waktu, versi teks, hash IP).</p>'
 			. '<p><strong>Dasar & tujuan:</strong> pelaksanaan perjanjian layanan (UU 27/2022 Pasal 20 ayat 2 huruf b) untuk mengelola kepanitiaan event. Tidak ada pelacakan iklan, Pixel, atau Google Fonts eksternal.</p>'
 			. '<p><strong>Pihak penerima:</strong> anggota tim event sesuai hak akses; penyedia hosting/email. Login sosial melibatkan Google LLC dan Meta Platforms Inc. (transfer data lintas negara, Pasal 56).</p>'
-			. '<p><strong>Retensi:</strong> data akun selama akun aktif; data event hingga ' . (int) ecl_opt( 'retention_months', 12 ) . ' bulan setelah event selesai; log persetujuan disimpan sebagai bukti sesuai Pasal 24; riwayat akses (waktu masuk/keluar, halaman yang dibuka, aksi, alamat IP yang disamarkan, dan jenis perangkat) disimpan ' . (int) ecl_opt( 'log_retention_days', 180 ) . ' hari untuk keamanan akun lalu dihapus otomatis.</p>'
+			. '<p><strong>Retensi:</strong> data akun selama akun aktif; data event hingga ' . (int) ecl_opt( 'retention_months', 12 ) . ' bulan setelah event selesai; log persetujuan disimpan sebagai bukti sesuai Pasal 24; riwayat akses (waktu masuk/keluar, halaman yang dibuka, aksi, ' . ( ecl_opt( 'log_full_ip', 1 ) ? 'alamat IP' : 'alamat IP yang disamarkan' ) . ', dan jenis perangkat) disimpan ' . (int) ecl_opt( 'log_retention_days', 180 ) . ' hari untuk keamanan sistem dan akun (kepentingan yang sah, Pasal 20 ayat 2 huruf f) lalu dihapus otomatis.</p>'
 			. '<p><strong>Keamanan:</strong> file event disimpan di direktori privat dan hanya dapat diunduh oleh anggota berwenang; email notifikasi tidak memuat data keuangan atau data spesifik.</p>'
 			. '<p><strong>Hak subjek data:</strong> akses, perbaikan, salinan, penghapusan, penarikan persetujuan, dan keberatan melalui halaman Profil atau kontak pengendali. Permintaan ditanggapi maksimal 3 × 24 jam. Kebocoran data diberitahukan paling lambat 3 × 24 jam (Pasal 46).</p>';
 		wp_add_privacy_policy_content( 'Event Checklist Pro', wp_kses_post( $c ) );

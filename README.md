@@ -131,7 +131,7 @@ Template bisa ditimpa dari tema: salin file dari `plugin/eventchecklist/template
 - Lampiran link disimpan sebagai alamat saja (hanya `http`/`https`); isinya tetap di layanan pihak ketiga, jadi atur izin berbagi link di layanan tersebut agar hanya tim yang bisa membuka.
 - Semua aksi memakai nonce & pemeriksaan kemampuan; percobaan login dibatasi; honeypot pada form.
 - Halaman aplikasi, masuk, dan daftar dikirim dengan `Cache-Control: no-store, private` dan `DONOTCACHEPAGE` (WP Rocket, LiteSpeed, W3TC, CDN) agar dashboard seseorang tidak pernah tersaji dari cache ke orang lain.
-- Riwayat akses: IP disamarkan secara bawaan (bisa diubah), perangkat disimpan sebagai label singkat (browser · OS), dihapus otomatis setelah masa simpan (bawaan 180 hari), ikut diekspor/dihapus lewat alat data pribadi WordPress.
+- Riwayat akses: IP lengkap disimpan untuk audit keamanan (bisa diubah menjadi IP disamarkan di Pengaturan → Privasi), perangkat disimpan sebagai label singkat (browser · OS), dihapus otomatis setelah 180 hari (dasar: kepentingan yang sah untuk keamanan, Pasal 20 ayat 2 huruf f), ikut diekspor/dihapus lewat alat data pribadi WordPress.
 - Form daftar, permintaan bergabung, dan undangan memuat pemberitahuan 7 unsur Pasal 21 dalam satu baris ringkas + popup *Info data pribadi*; bukti pemberitahuan disimpan (waktu, versi teks, konteks, tujuan, hash IP) di Log PDP. Layanan dinyatakan untuk pengguna 18 tahun ke atas.
 - Tidak ada skrip pihak ketiga, Google Fonts, atau Gravatar (avatar memakai inisial).
 - Terhubung ke alat **Ekspor / Hapus Data Pribadi** WordPress; pengguna bisa mengunduh dan meminta penghapusan data dari halaman Profil.

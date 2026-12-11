@@ -200,7 +200,7 @@ function ecl_template( $name, array $vars = array() ) {
  * @return string
  */
 function ecl_notice_version() {
-	return (string) ecl_opt( 'notice_version', '2026-12-v1' );
+	return (string) ecl_opt( 'notice_version', '2026-12-v2' );
 }
 
 /**
