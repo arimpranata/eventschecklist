@@ -94,7 +94,9 @@ class ECL_Updater {
 				}
 			}
 		}
-		set_site_transient( self::CACHE, $out, $out['version'] ? 6 * HOUR_IN_SECONDS : HOUR_IN_SECONDS );
+		// Release without zips yet (still being built): check again soon.
+		$ttl = $out['version'] ? ( empty( $out['plugin_zip'] ) ? 15 * MINUTE_IN_SECONDS : 6 * HOUR_IN_SECONDS ) : HOUR_IN_SECONDS;
+		set_site_transient( self::CACHE, $out, $ttl );
 		return $out['version'] ? $out : null;
 	}
 

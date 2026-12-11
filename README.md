@@ -95,6 +95,7 @@ Cara merilis versi baru:
 
 1. Naikkan versi di `plugin/eventchecklist/eventchecklist.php` (header `Version` dan `ECL_VERSION`) dan di `theme/eventchecklist-theme/style.css`.
 2. Commit ke `main`, lalu buat tag yang sama: `git tag v1.2.0 && git push origin v1.2.0`.
+   Atau lewat browser: GitHub → **Releases → Draft a new release** → *Choose a tag* ketik `v1.2.0` (*Create new tag on publish*, target `main`) → **Publish release**.
 3. GitHub Action **Release** mengecek versi, lint PHP, menjalankan `build.sh`, dan menerbitkan rilis berisi `eventchecklist-plugin.zip` dan `eventchecklist-theme.zip`.
 
 Repositori publik tidak butuh token. Bila repositori dibuat privat, isi *Token GitHub* (fine-grained, **Contents: Read-only**, hanya repo ini) di Pengaturan. Pembaruan tema berjalan selama plugin aktif.
