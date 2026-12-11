@@ -69,6 +69,11 @@ class ECL_Frontend {
 	 */
 	public static function redirects() {
 		$p = self::current_page();
+		if ( $p ) {
+			// Each visitor must get their own page: a cached copy of someone else's
+			// dashboard (or of the login form) leaks access and breaks login.
+			self::no_cache();
+		}
 		if ( in_array( $p, array( 'login', 'register' ), true ) && is_user_logged_in() ) {
 			wp_safe_redirect( self::url() );
 			exit;
@@ -78,9 +83,26 @@ class ECL_Frontend {
 			wp_safe_redirect( add_query_arg( 'redirect_to', rawurlencode( home_url( $req ) ), ECL_Auth::page_url( 'login' ) ) );
 			exit;
 		}
-		if ( 'app' === $p ) {
-			nocache_headers();
+	}
+
+	/**
+	 * Tell WordPress page-cache plugins, LiteSpeed, and CDNs not to cache.
+	 */
+	public static function no_cache() {
+		foreach ( array( 'DONOTCACHEPAGE', 'DONOTCACHEDB', 'DONOTROCKETOPTIMIZE' ) as $c ) {
+			if ( ! defined( $c ) ) {
+				define( $c, true );
+			}
 		}
+		do_action( 'litespeed_control_set_nocache', 'eventchecklist private page' );
+		if ( headers_sent() ) {
+			return;
+		}
+		nocache_headers();
+		header( 'Cache-Control: no-store, no-cache, must-revalidate, max-age=0, private' );
+		header( 'X-LiteSpeed-Cache-Control: no-cache' );
+		header( 'CDN-Cache-Control: no-store' );
+		header( 'Vary: Cookie', false );
 	}
 
 	/**
@@ -174,6 +196,7 @@ class ECL_Frontend {
 			$vars['event']    = null;
 			$vars['template'] = 'error';
 			$vars['message']  = __( 'Event tidak ditemukan atau Anda tidak memiliki akses.', 'eventchecklist' );
+			ECL_Log::view( $vars );
 			ecl_template( 'shell', $vars );
 			return;
 		}
@@ -189,9 +212,11 @@ class ECL_Frontend {
 			$vars['template'] = ECL_Access::can_manage_event( $event->id ) ? 'event-form' : 'error';
 			$vars['message']  = __( 'Anda tidak dapat mengubah event ini.', 'eventchecklist' );
 		} elseif ( 'members' === $view ) {
-			$vars['template'] = 'members';
+			$vars['template'] = ECL_Access::can_menu( $event->id, 'members' ) ? 'members' : 'error';
+			$vars['message']  = __( 'Menu ini tidak dibuka untuk peran Anda.', 'eventchecklist' );
 		} elseif ( 'report' === $view ) {
-			$vars['template'] = 'report';
+			$vars['template'] = ECL_Access::can_menu( $event->id, 'report' ) ? 'report' : 'error';
+			$vars['message']  = __( 'Menu ini tidak dibuka untuk peran Anda.', 'eventchecklist' );
 		} elseif ( $module ) {
 			if ( ! ECL_Access::can_view_module( $event->id, $module ) ) {
 				$vars['template'] = 'error';
@@ -212,9 +237,22 @@ class ECL_Frontend {
 			} else {
 				$vars['template'] = 'module';
 			}
-		} else {
+		} elseif ( ECL_Access::can_menu( $event->id, 'overview' ) ) {
 			$vars['template'] = 'overview';
+		} else {
+			// Ringkasan is closed for this role: open the first menu it may use.
+			$first = ECL_Access::first_menu( $event->id );
+			if ( in_array( $first, array( 'report', 'members' ), true ) ) {
+				$vars['template'] = $first;
+			} elseif ( $first ) {
+				$vars['module']   = $first;
+				$vars['template'] = 'module';
+			} else {
+				$vars['template'] = 'error';
+				$vars['message']  = __( 'Belum ada menu event yang dibuka untuk peran Anda. Hubungi Administrator.', 'eventchecklist' );
+			}
 		}
+		ECL_Log::view( $vars );
 		ecl_template( 'shell', $vars );
 	}
 
@@ -225,6 +263,7 @@ class ECL_Frontend {
 	 */
 	public static function sc_login() {
 		wp_enqueue_style( 'ecl-app' );
+		wp_enqueue_script( 'ecl-app' );
 		ob_start();
 		ecl_template( 'auth-login', array( 'flash' => ECL_Auth::flash() ) );
 		return ob_get_clean();
@@ -275,7 +314,7 @@ class ECL_Frontend {
 		$rows = ECL_Repo::items( array( 'event_ids' => $ids, 'assignee_id' => get_current_user_id() ) );
 		$out  = array();
 		foreach ( $rows as $r ) {
-			if ( ECL_Modules::counts_progress( $r->module ) && ! ECL_Modules::is_done( $r ) ) {
+			if ( ECL_Modules::counts_progress( $r->module ) && ! ECL_Modules::is_done( $r ) && ECL_Access::can_view_module( $r->event_id, $r->module ) ) {
 				$out[] = $r;
 			}
 		}

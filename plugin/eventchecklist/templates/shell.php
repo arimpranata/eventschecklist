@@ -59,7 +59,9 @@ if ( current_user_can( 'ecl_manage_all' ) ) {
 
 			<?php if ( $event ) : ?>
 				<p class="ecl-nav__h"><?php echo esc_html( $event->title ); ?></p>
+				<?php if ( ECL_Access::can_menu( $event->id, 'overview' ) ) : ?>
 				<a class="ecl-nav__a<?php echo esc_attr( $is( 'overview' === $template ) ); ?>" href="<?php echo esc_url( ECL_Frontend::url( array( 'ecl_event' => $event->id ) ) ); ?>"><?php echo ecl_icon( 'report' ); // phpcs:ignore ?> <?php esc_html_e( 'Ringkasan', 'eventchecklist' ); ?></a>
+				<?php endif; ?>
 				<?php
 				foreach ( ECL_Modules::all() as $mk => $m ) :
 					if ( ! ECL_Access::can_view_module( $event->id, $mk ) ) {
@@ -72,14 +74,25 @@ if ( current_user_can( 'ecl_manage_all' ) ) {
 						<?php if ( ! empty( $counts[ $mk ] ) && 'vendor' !== $role ) : ?><span class="ecl-count"><?php echo (int) $counts[ $mk ]; ?></span><?php endif; ?>
 					</a>
 				<?php endforeach; ?>
+				<?php
+				$ecl_can_report  = ECL_Access::can_menu( $event->id, 'report' );
+				$ecl_can_members = ECL_Access::can_menu( $event->id, 'members' );
+				$ecl_can_manage  = ECL_Access::can_manage_event( $event->id );
+				if ( $ecl_can_report || $ecl_can_members || $ecl_can_manage ) :
+					?>
 				<p class="ecl-nav__h"><?php esc_html_e( 'Kontrol', 'eventchecklist' ); ?></p>
+				<?php endif; ?>
+				<?php if ( $ecl_can_report ) : ?>
 				<a class="ecl-nav__a<?php echo esc_attr( $is( 'report' === $template ) ); ?>" href="<?php echo esc_url( ECL_Frontend::url( array( 'ecl_event' => $event->id, 'ecl_view' => 'report' ) ) ); ?>"><?php echo ecl_icon( 'report' ); // phpcs:ignore ?> <?php esc_html_e( 'Laporan', 'eventchecklist' ); ?></a>
+				<?php endif; ?>
+				<?php if ( $ecl_can_members ) : ?>
 				<a class="ecl-nav__a<?php echo esc_attr( $is( 'members' === $template ) ); ?>" href="<?php echo esc_url( ECL_Frontend::url( array( 'ecl_event' => $event->id, 'ecl_view' => 'members' ) ) ); ?>"><?php echo ecl_icon( 'users' ); // phpcs:ignore ?> <?php esc_html_e( 'Anggota & Akses', 'eventchecklist' ); ?><?php
 				$ecl_req_n = ECL_Access::can_manage_event( $event->id ) ? count( ECL_Join::requests( array( 'event_id' => $event->id, 'status' => 'pending' ) ) ) : 0;
 				if ( $ecl_req_n ) :
 					?>
 					<span class="ecl-count ecl-count--alert" title="<?php esc_attr_e( 'Permintaan bergabung', 'eventchecklist' ); ?>"><?php echo (int) $ecl_req_n; ?></span><?php endif; ?></a>
-				<?php if ( ECL_Access::can_manage_event( $event->id ) ) : ?>
+				<?php endif; ?>
+				<?php if ( $ecl_can_manage ) : ?>
 					<a class="ecl-nav__a<?php echo esc_attr( $is( 'event-form' === $template ) ); ?>" href="<?php echo esc_url( ECL_Frontend::url( array( 'ecl_event' => $event->id, 'ecl_view' => 'edit' ) ) ); ?>"><?php echo ecl_icon( 'settings' ); // phpcs:ignore ?> <?php esc_html_e( 'Pengaturan Event', 'eventchecklist' ); ?></a>
 				<?php endif; ?>
 			<?php endif; ?>

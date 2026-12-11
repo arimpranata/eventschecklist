@@ -57,6 +57,19 @@ Peran per event:
 | Vendor | Timeline, Desain, Files, Vendor — hanya yang terkait vendornya | Status & file item vendornya | — |
 | Pengamat | Modul non-rahasia (tanpa RAB, sponsor, surat) | — | — |
 
+Setiap pengguna hanya bisa membuka event tempat ia menjadi anggota (Administrator melihat semua).
+
+### Mengatur anggota & menu dari wp-admin
+
+- **Event Check List → Pengguna & Peran**: setiap pengguna menampilkan event dan perannya. Klik **Tambah ke event** untuk langsung memasukkan pengguna baru ke event, memilih peran dan divisi (pengguna mendapat email). Tab **Belum di event** dan angka di menu menandai pendaftar baru yang belum ditempatkan. Tombol × mengeluarkan dari event.
+- **Event Check List → Akses Menu**: centang menu dashboard event (Ringkasan, tiap modul, Laporan, Anggota & Akses) yang boleh dibuka tiap peran. Menu yang tidak dicentang disembunyikan dan diblokir walau alamatnya dibuka langsung. Bila Ringkasan ditutup, anggota diarahkan ke menu pertama yang dibuka. Vendor tetap terbatas pada Timeline, Desain, Files, dan data vendornya. Tombol *Kembalikan bawaan* tersedia.
+- **Event Check List → Riwayat & Log**: semua masuk, gagal masuk, keluar, halaman yang dibuka, akses yang ditolak, unduhan/buka link, setiap aksi form (beserta hasilnya), dan ubah cepat (drag status/jadwal). Filter per pengguna, event, jenis, tanggal; ekspor CSV. Pengguna melihat riwayat masuk akunnya sendiri di Profil.
+
+| | |
+|---|---|
+| ![Tambah ke event](docs/screenshots/14-admin-tambah-ke-event.png) | ![Akses menu per peran](docs/screenshots/15-akses-menu-per-peran.png) |
+| ![Riwayat akses](docs/screenshots/16-riwayat-akses.png) | ![Popup data pribadi](docs/screenshots/17-popup-data-pribadi.png) |
+
 ## Instalasi
 
 1. Jalankan `./build.sh` atau zip folder `plugin/eventchecklist` dan `theme/eventchecklist-theme`.
@@ -117,7 +130,9 @@ Template bisa ditimpa dari tema: salin file dari `plugin/eventchecklist/template
 - File unggahan disimpan di `uploads/ecl-private/` (diblokir `.htaccess`), dibuka hanya lewat pemeriksaan hak akses; nama file diacak, tipe file dibatasi.
 - Lampiran link disimpan sebagai alamat saja (hanya `http`/`https`); isinya tetap di layanan pihak ketiga, jadi atur izin berbagi link di layanan tersebut agar hanya tim yang bisa membuka.
 - Semua aksi memakai nonce & pemeriksaan kemampuan; percobaan login dibatasi; honeypot pada form.
-- Form daftar, permintaan bergabung, dan undangan memuat pemberitahuan 7 unsur Pasal 21; bukti pemberitahuan disimpan (waktu, versi teks, konteks, tujuan, hash IP) di Log PDP. Layanan dinyatakan untuk pengguna 18 tahun ke atas.
+- Halaman aplikasi, masuk, dan daftar dikirim dengan `Cache-Control: no-store, private` dan `DONOTCACHEPAGE` (WP Rocket, LiteSpeed, W3TC, CDN) agar dashboard seseorang tidak pernah tersaji dari cache ke orang lain.
+- Riwayat akses: IP disamarkan secara bawaan (bisa diubah), perangkat disimpan sebagai label singkat (browser · OS), dihapus otomatis setelah masa simpan (bawaan 180 hari), ikut diekspor/dihapus lewat alat data pribadi WordPress.
+- Form daftar, permintaan bergabung, dan undangan memuat pemberitahuan 7 unsur Pasal 21 dalam satu baris ringkas + popup *Info data pribadi*; bukti pemberitahuan disimpan (waktu, versi teks, konteks, tujuan, hash IP) di Log PDP. Layanan dinyatakan untuk pengguna 18 tahun ke atas.
 - Tidak ada skrip pihak ketiga, Google Fonts, atau Gravatar (avatar memakai inisial).
 - Terhubung ke alat **Ekspor / Hapus Data Pribadi** WordPress; pengguna bisa mengunduh dan meminta penghapusan data dari halaman Profil.
 - Email notifikasi hanya berisi judul tugas dan tautan, tanpa data pribadi lain.

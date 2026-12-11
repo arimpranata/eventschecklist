@@ -13,6 +13,13 @@ defined( 'ABSPATH' ) || exit;
 class ECL_Auth {
 
 	/**
+	 * Last message handed to back() in this request (read by the access log).
+	 *
+	 * @var array|null
+	 */
+	public static $last_flash = null;
+
+	/**
 	 * Hooks.
 	 */
 	public static function init() {
@@ -55,6 +62,7 @@ class ECL_Auth {
 	 * @param string $type ok|error.
 	 */
 	public static function back( $url, $msg = '', $type = 'error' ) {
+		self::$last_flash = $msg ? array( $msg, $type ) : null;
 		if ( $msg ) {
 			set_transient( 'ecl_flash_' . self::flash_key(), array( $msg, $type ), 60 );
 		}
@@ -102,7 +110,21 @@ class ECL_Auth {
 	 */
 	private static function redirect_to() {
 		$r = isset( $_REQUEST['redirect_to'] ) ? esc_url_raw( wp_unslash( $_REQUEST['redirect_to'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-		return wp_validate_redirect( $r, self::page_url( 'app' ) );
+		return self::safe_target( $r );
+	}
+
+	/**
+	 * Validated absolute redirect target; the dashboard when empty or foreign.
+	 * (wp_validate_redirect() returns '' for an empty string, which made
+	 * wp_safe_redirect() send a blank page.)
+	 *
+	 * @param string $r Requested URL.
+	 * @return string
+	 */
+	public static function safe_target( $r ) {
+		$app = self::page_url( 'app' );
+		$r   = $r ? wp_validate_redirect( $r, $app ) : '';
+		return $r ? $r : $app;
 	}
 
 	/**
@@ -316,6 +338,20 @@ class ECL_Auth {
 	 * @return array
 	 */
 	public static function providers() {
+		/**
+		 * Filter OAuth providers (endpoints can be swapped for testing).
+		 *
+		 * @param array $providers Providers.
+		 */
+		return apply_filters( 'ecl_oauth_providers', self::default_providers() );
+	}
+
+	/**
+	 * Built-in providers.
+	 *
+	 * @return array
+	 */
+	private static function default_providers() {
 		return array(
 			'google'   => array(
 				'label'     => 'Google',
@@ -360,7 +396,15 @@ class ECL_Auth {
 	 * @return string
 	 */
 	public static function start_url( $provider ) {
-		return add_query_arg( array( 'ecl_oauth' => $provider ), home_url( '/' ) );
+		$args = array( 'ecl_oauth' => $provider );
+		// Keep the page the visitor was heading to (e.g. a deep dashboard link).
+		if ( ! empty( $_GET['redirect_to'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			$r = wp_validate_redirect( esc_url_raw( wp_unslash( $_GET['redirect_to'] ) ), '' ); // phpcs:ignore WordPress.Security.NonceVerification
+			if ( $r ) {
+				$args['redirect_to'] = rawurlencode( $r );
+			}
+		}
+		return add_query_arg( $args, home_url( '/' ) );
 	}
 
 	/**
@@ -490,7 +534,8 @@ class ECL_Auth {
 		wp_set_current_user( $user_id );
 		wp_set_auth_cookie( $user_id, true, is_ssl() );
 		do_action( 'wp_login', $user->user_login, $user );
-		wp_safe_redirect( ECL_Join::after_auth_url( wp_validate_redirect( $saved['r'], self::page_url( 'app' ) ) ) );
+		nocache_headers();
+		wp_safe_redirect( ECL_Join::after_auth_url( self::safe_target( (string) $saved['r'] ) ) );
 		exit;
 	}
 }

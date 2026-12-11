@@ -50,7 +50,7 @@ $can_money = ECL_Access::can_view_module( $event->id, 'budget' );
 </div>
 
 <section class="ecl-card">
-	<div class="ecl-card__h"><h2><?php esc_html_e( 'Progress per modul', 'eventchecklist' ); ?></h2><a class="ecl-link" href="<?php echo esc_url( ECL_Frontend::url( array( 'ecl_event' => $event->id, 'ecl_view' => 'report' ) ) ); ?>"><?php esc_html_e( 'Laporan lengkap →', 'eventchecklist' ); ?></a></div>
+	<div class="ecl-card__h"><h2><?php esc_html_e( 'Progress per modul', 'eventchecklist' ); ?></h2><?php if ( ECL_Access::can_menu( $event->id, 'report' ) ) : ?><a class="ecl-link" href="<?php echo esc_url( ECL_Frontend::url( array( 'ecl_event' => $event->id, 'ecl_view' => 'report' ) ) ); ?>"><?php esc_html_e( 'Laporan lengkap →', 'eventchecklist' ); ?></a><?php endif; ?></div>
 	<div class="ecl-modules">
 		<?php
 		foreach ( $mods as $mk => $m ) :

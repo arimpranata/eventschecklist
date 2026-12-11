@@ -187,6 +187,12 @@ class ECL_Repo {
 			return;
 		}
 		$wpdb->query( $wpdb->prepare( 'UPDATE ' . self::t( 'members' ) . ' SET user_id = %d WHERE user_id = 0 AND email = %s', $user_id, strtolower( $u->user_email ) ) ); // phpcs:ignore WordPress.DB
+		// Invited as Team/Ketua/Admin before registering: lift the global role too,
+		// otherwise the dashboard keeps showing "User Biasa".
+		foreach ( $wpdb->get_col( $wpdb->prepare( 'SELECT role FROM ' . self::t( 'members' ) . ' WHERE user_id = %d', $user_id ) ) as $role ) { // phpcs:ignore WordPress.DB
+			ECL_Join::ensure_global_role( $user_id, $role );
+		}
+		ECL_Access::flush();
 	}
 
 	/**

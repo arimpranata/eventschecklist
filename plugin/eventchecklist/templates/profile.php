@@ -42,5 +42,37 @@ foreach ( array( 'google' ) as $p ) {
 			</form>
 			<p><a href="<?php echo esc_url( ECL_Privacy::policy_url() ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Baca Kebijakan Privasi', 'eventchecklist' ); ?></a></p>
 		</section>
+		<?php
+		$ecl_hist  = ECL_Log::rows( array( 'user_id' => $u->ID ), 40 );
+		$ecl_types = ECL_Log::types();
+		$ecl_hist  = array_slice(
+			array_values(
+				array_filter(
+					$ecl_hist,
+					static function ( $r ) {
+						return in_array( $r->type, array( 'login', 'login_failed', 'logout' ), true );
+					}
+				)
+			),
+			0,
+			8
+		);
+		?>
+		<section class="ecl-card">
+			<h2 class="ecl-card__t"><?php esc_html_e( 'Riwayat masuk akun', 'eventchecklist' ); ?></h2>
+			<?php if ( ! $ecl_hist ) : ?>
+				<p class="ecl-muted"><?php esc_html_e( 'Belum ada catatan.', 'eventchecklist' ); ?></p>
+			<?php else : ?>
+				<ul class="ecl-loginlog">
+					<?php foreach ( $ecl_hist as $r ) : ?>
+						<li class="is-<?php echo esc_attr( $r->type ); ?>">
+							<strong><?php echo esc_html( $ecl_types[ $r->type ][0] ?? $r->type ); ?><?php echo $r->object ? ' · ' . esc_html( $r->object ) : ''; ?></strong>
+							<small><?php echo esc_html( mysql2date( 'j M Y H:i', $r->created_at ) ); ?> · <?php echo esc_html( trim( $r->device . ' · ' . $r->ip, ' ·' ) ); ?></small>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+				<p class="ecl-muted ecl-small"><?php esc_html_e( 'Tidak mengenali aktivitas ini? Ganti kata sandi dan hubungi admin.', 'eventchecklist' ); ?></p>
+			<?php endif; ?>
+		</section>
 	</aside>
 </div>

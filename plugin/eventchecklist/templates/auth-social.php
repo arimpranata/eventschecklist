@@ -23,6 +23,12 @@ $icons = array(
 			<?php /* translators: %s provider */ printf( esc_html__( 'Lanjutkan dengan %s', 'eventchecklist' ), esc_html( $p['label'] ) ); ?>
 		</a>
 	<?php endforeach; ?>
-	<p class="ecl-pdp__mini"><?php esc_html_e( 'Dengan Google, kami hanya menerima nama, email, dan ID akun Google Anda (diproses Google di luar negeri) untuk membuat atau masuk ke akun.', 'eventchecklist' ); ?></p>
+	<?php
+	ECL_Privacy::info(
+		__( 'Login Google: kami hanya menerima nama, email, dan ID akun Anda.', 'eventchecklist' ),
+		'<p>' . esc_html__( 'Dengan Google, kami hanya menerima nama, alamat email, dan ID akun Google Anda untuk membuat atau masuk ke akun. Data akun diproses oleh Google LLC yang berada di luar negeri (UU 27/2022 Pasal 56). Kami tidak menerima kata sandi Google Anda dan tidak mengakses kontak, Drive, atau email Anda.', 'eventchecklist' ) . '</p>'
+		. '<p>' . esc_html__( 'Dasar pemrosesan: pelaksanaan perjanjian penggunaan layanan (Pasal 20 ayat 2 huruf b). Anda dapat memutus tautan Google kapan saja melalui pengaturan akun Google, atau meminta penghapusan data melalui menu Profil.', 'eventchecklist' ) . '</p>'
+	);
+	?>
 	<div class="ecl-or"><span><?php esc_html_e( 'atau dengan email', 'eventchecklist' ); ?></span></div>
 </div>

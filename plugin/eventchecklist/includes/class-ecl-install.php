@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class ECL_Install {
 
-	const DB_VERSION = '1.2.0';
+	const DB_VERSION = '1.3.0';
 
 	/**
 	 * Activation.
@@ -50,7 +50,20 @@ class ECL_Install {
 			}
 			unset( $opts['facebook_app_id'], $opts['facebook_app_secret'] );
 			update_option( 'ecl_settings', $opts );
+			self::sync_global_roles();
 			update_option( 'ecl_db_version', self::DB_VERSION );
+		}
+	}
+
+	/**
+	 * Members added by email before they registered kept the "User Biasa"
+	 * global role; give every team-level member the role their event role needs.
+	 */
+	public static function sync_global_roles() {
+		global $wpdb;
+		$rows = $wpdb->get_results( 'SELECT user_id, role FROM ' . self::table( 'members' ) . " WHERE user_id > 0 AND role IN ('chair','admin','division_lead','team')" ); // phpcs:ignore WordPress.DB
+		foreach ( $rows as $r ) {
+			ECL_Join::ensure_global_role( (int) $r->user_id, $r->role );
 		}
 	}
 
@@ -224,6 +237,23 @@ class ECL_Install {
   PRIMARY KEY  (id),
   KEY event_id (event_id),
   KEY user_id (user_id)
+) $c;";
+
+		$sql[] = 'CREATE TABLE ' . self::table( 'access_log' ) . " (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  user_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  event_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  type varchar(20) NOT NULL DEFAULT '',
+  object varchar(255) NOT NULL DEFAULT '',
+  detail varchar(255) NOT NULL DEFAULT '',
+  ip varchar(45) NOT NULL DEFAULT '',
+  device varchar(60) NOT NULL DEFAULT '',
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY user_id (user_id),
+  KEY event_id (event_id),
+  KEY type (type),
+  KEY created_at (created_at)
 ) $c;";
 
 		foreach ( $sql as $q ) {

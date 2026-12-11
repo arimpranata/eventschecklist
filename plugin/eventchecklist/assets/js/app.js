@@ -351,3 +351,21 @@
 	// Print.
 	$$('[data-ecl-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
 })();
+
+/* Privacy popups: fallback for browsers without the Popover API. */
+(function () {
+	'use strict';
+	if (typeof HTMLElement === 'undefined' || HTMLElement.prototype.hasOwnProperty('popover')) { return; }
+	document.addEventListener('click', function (e) {
+		var b = e.target.closest ? e.target.closest('[popovertarget]') : null;
+		if (!b) { return; }
+		var p = document.getElementById(b.getAttribute('popovertarget'));
+		if (!p) { return; }
+		e.preventDefault();
+		var hide = b.getAttribute('popovertargetaction') === 'hide';
+		p.classList.toggle('is-open', hide ? false : !p.classList.contains('is-open'));
+	});
+	document.addEventListener('keydown', function (e) {
+		if (e.key === 'Escape') { document.querySelectorAll('.ecl-pdpop.is-open').forEach(function (p) { p.classList.remove('is-open'); }); }
+	});
+}());

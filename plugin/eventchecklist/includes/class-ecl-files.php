@@ -266,9 +266,7 @@ class ECL_Files {
 	 * @return string
 	 */
 	public static function url( $f, $inline = false ) {
-		if ( self::is_link( $f ) ) {
-			return $f->url;
-		}
+		// Links also go through the access check so opening them is logged.
 		$args = array(
 			'ecl_file' => (int) $f->id,
 			'_wpnonce' => wp_create_nonce( 'ecl_file_' . $f->id ),
@@ -313,9 +311,11 @@ class ECL_Files {
 		$f    = ECL_Repo::file( $id );
 		$item = $f ? ECL_Repo::item( $f->item_id ) : null;
 		if ( ! $f || ! $item || ! ECL_Access::can_view_item( $item ) ) {
+			ECL_Log::record( 'denied', $f ? $f->event_id : 0, $f ? $f->name . ' (#' . (int) $f->id . ')' : '#' . $id, __( 'tidak berhak membuka file', 'eventchecklist' ) );
 			wp_die( esc_html__( 'Anda tidak memiliki akses ke file ini.', 'eventchecklist' ), 403 );
 		}
 		if ( self::is_link( $f ) ) {
+			ECL_Log::record( 'download', $f->event_id, $f->name . ' (#' . (int) $f->id . ')', __( 'buka link', 'eventchecklist' ) . ' · ' . (string) wp_parse_url( $f->url, PHP_URL_HOST ) );
 			wp_redirect( esc_url_raw( $f->url ) ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- external link saved by the team.
 			exit;
 		}
@@ -324,6 +324,9 @@ class ECL_Files {
 			wp_die( esc_html__( 'File tidak ditemukan.', 'eventchecklist' ), 404 );
 		}
 		$inline = ! empty( $_GET['inline'] ) && self::is_image( $f ); // phpcs:ignore WordPress.Security.NonceVerification
+		if ( ! $inline ) {
+			ECL_Log::record( 'download', $f->event_id, $f->name . ' (#' . (int) $f->id . ')', size_format( (int) $f->size, 1 ) );
+		}
 		nocache_headers();
 		header( 'Content-Type: ' . $f->mime );
 		header( 'Content-Length: ' . filesize( $path ) );

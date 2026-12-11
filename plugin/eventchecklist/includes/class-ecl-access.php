@@ -36,10 +36,129 @@ class ECL_Access {
 	);
 
 	/**
+	 * Modules a vendor can ever see (their items are scoped to their vendor record).
+	 */
+	const VENDOR_MODULES = array( 'timeline', 'design', 'file', 'vendor' );
+
+	/**
+	 * Menu matrix cache.
+	 *
+	 * @var array|null
+	 */
+	private static $matrix = null;
+
+	/**
 	 * Clear cache (after membership changes).
 	 */
 	public static function flush() {
-		self::$cache = array();
+		self::$cache  = array();
+		self::$matrix = null;
+	}
+
+	/**
+	 * Event dashboard menus: key => label.
+	 *
+	 * @return array
+	 */
+	public static function menus() {
+		$out = array( 'overview' => __( 'Ringkasan', 'eventchecklist' ) );
+		foreach ( ECL_Modules::all() as $k => $m ) {
+			$out[ $k ] = $m['label'];
+		}
+		$out['report']  = __( 'Laporan', 'eventchecklist' );
+		$out['members'] = __( 'Anggota & Akses', 'eventchecklist' );
+		return $out;
+	}
+
+	/**
+	 * Is this menu locked off for the role (cannot be enabled)?
+	 *
+	 * @param string $role Event role.
+	 * @param string $menu Menu key.
+	 * @return bool
+	 */
+	public static function menu_locked( $role, $menu ) {
+		return 'vendor' === $role && ECL_Modules::get( $menu ) && ! in_array( $menu, self::VENDOR_MODULES, true );
+	}
+
+	/**
+	 * Built-in default: may this role open this menu?
+	 *
+	 * @param string $role Event role.
+	 * @param string $menu Menu key.
+	 * @return bool
+	 */
+	public static function menu_default( $role, $menu ) {
+		if ( self::menu_locked( $role, $menu ) ) {
+			return false;
+		}
+		$m = ECL_Modules::get( $menu );
+		if ( $m && ! empty( $m['restricted'] ) && 'vendor' !== $role ) {
+			return isset( self::LEVEL[ $role ] ) && self::LEVEL[ $role ] >= self::LEVEL['team'];
+		}
+		return true;
+	}
+
+	/**
+	 * Menu matrix: role => [menu => bool]. Saved by the Administrator in
+	 * Event Check List → Akses Menu; anything not saved falls back to the default.
+	 *
+	 * @return array
+	 */
+	public static function menu_matrix() {
+		if ( null !== self::$matrix ) {
+			return self::$matrix;
+		}
+		$saved = (array) get_option( 'ecl_menu_access', array() );
+		$out   = array();
+		foreach ( array_keys( ECL_Modules::event_roles() ) as $role ) {
+			foreach ( array_keys( self::menus() ) as $menu ) {
+				if ( self::menu_locked( $role, $menu ) ) {
+					$out[ $role ][ $menu ] = false;
+				} elseif ( isset( $saved[ $role ][ $menu ] ) ) {
+					$out[ $role ][ $menu ] = (bool) $saved[ $role ][ $menu ];
+				} else {
+					$out[ $role ][ $menu ] = self::menu_default( $role, $menu );
+				}
+			}
+		}
+		self::$matrix = $out;
+		return $out;
+	}
+
+	/**
+	 * May the current user open this menu of the event?
+	 * The Administrator (and anyone with ecl_manage_all) always can.
+	 *
+	 * @param int    $event_id Event.
+	 * @param string $menu     Menu key (overview, module key, report, members).
+	 * @return bool
+	 */
+	public static function can_menu( $event_id, $menu ) {
+		$role = self::role( $event_id );
+		if ( ! $role ) {
+			return false;
+		}
+		if ( 'superadmin' === $role ) {
+			return true;
+		}
+		$mx = self::menu_matrix();
+		return ! empty( $mx[ $role ][ $menu ] );
+	}
+
+	/**
+	 * First menu the user may open (landing when Ringkasan is closed).
+	 *
+	 * @param int $event_id Event.
+	 * @return string Menu key or ''.
+	 */
+	public static function first_menu( $event_id ) {
+		foreach ( array_keys( self::menus() ) as $menu ) {
+			if ( self::can_menu( $event_id, $menu ) ) {
+				return $menu;
+			}
+		}
+		return '';
 	}
 
 	/**
@@ -150,15 +269,12 @@ class ECL_Access {
 		if ( ! $m || ! self::can_view_event( $event_id ) ) {
 			return false;
 		}
-		$role = self::role( $event_id );
-		if ( 'vendor' === $role ) {
-			// Vendors see the event timeline and the items linked to their vendor record.
-			return in_array( $module, array( 'timeline', 'design', 'file', 'vendor' ), true );
+		// Which menus each role may open is set by the Administrator (menu_matrix).
+		// Vendors can never go beyond the timeline and their own vendor items.
+		if ( 'vendor' === self::role( $event_id ) && ! in_array( $module, self::VENDOR_MODULES, true ) ) {
+			return false;
 		}
-		if ( ! empty( $m['restricted'] ) ) {
-			return self::level( $event_id ) >= self::LEVEL['team'];
-		}
-		return true;
+		return self::can_menu( $event_id, $module );
 	}
 
 	/**
@@ -304,7 +420,7 @@ class ECL_Access {
 	 */
 	public static function can_view_report( $event_id, $scope, $division_id = 0 ) {
 		$c = self::ctx( $event_id );
-		if ( ! $c ) {
+		if ( ! $c || ! self::can_menu( $event_id, 'report' ) ) {
 			return false;
 		}
 		if ( 'me' === $scope ) {

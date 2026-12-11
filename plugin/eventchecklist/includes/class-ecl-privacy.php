@@ -99,49 +99,92 @@ class ECL_Privacy {
 			),
 		);
 		$t = isset( $texts[ $context ] ) ? $texts[ $context ] : $texts['register'];
+		ob_start();
+		?>
+		<p class="ecl-pdp__lead">
+			<?php
+			printf(
+				/* translators: 1 controller 2 data 3 purpose */
+				esc_html__( '%1$s memproses %2$s untuk %3$s.', 'eventchecklist' ),
+				'<strong>' . esc_html( $name ) . '</strong>', // phpcs:ignore WordPress.Security.EscapeOutput
+				esc_html( $t['data'] ),
+				esc_html( $t['purpose'] )
+			);
+			?>
+		</p>
+		<ul>
+			<li><strong><?php esc_html_e( 'Dasar pemrosesan:', 'eventchecklist' ); ?></strong> <?php esc_html_e( 'pelaksanaan perjanjian penggunaan layanan (UU 27/2022 Pasal 20 ayat 2 huruf b).', 'eventchecklist' ); ?></li>
+			<li><strong><?php esc_html_e( 'Tujuan:', 'eventchecklist' ); ?></strong> <?php echo esc_html( $t['purpose'] ); ?>.</li>
+			<li><strong><?php esc_html_e( 'Jenis & rincian data:', 'eventchecklist' ); ?></strong> <?php echo esc_html( $t['data'] ); ?>. <?php esc_html_e( 'Kami tidak meminta NIK, tanggal lahir, atau data spesifik.', 'eventchecklist' ); ?></li>
+			<li><strong><?php esc_html_e( 'Masa retensi:', 'eventchecklist' ); ?></strong>
+				<?php
+				/* translators: %d months */
+				printf( esc_html__( 'selama akun aktif; data event disimpan hingga %d bulan setelah event selesai lalu dihapus/anonimkan, kecuali wajib disimpan menurut hukum.', 'eventchecklist' ), (int) ecl_opt( 'retention_months', 12 ) );
+				?>
+			</li>
+			<li><strong><?php esc_html_e( 'Jangka waktu pemrosesan:', 'eventchecklist' ); ?></strong> <?php esc_html_e( 'sejak pendaftaran sampai akun dihapus atau Anda menarik diri dari event.', 'eventchecklist' ); ?></li>
+			<li><strong><?php esc_html_e( 'Penerima:', 'eventchecklist' ); ?></strong> <?php esc_html_e( 'anggota tim event sesuai peran; penyedia hosting & email situs ini (prosesor). Masuk dengan Google berarti data akun diterima dari Google LLC yang berada di luar negeri (Pasal 56).', 'eventchecklist' ); ?></li>
+			<li><strong><?php esc_html_e( 'Riwayat akses:', 'eventchecklist' ); ?></strong>
+				<?php
+				/* translators: %d days */
+				printf( esc_html__( 'waktu masuk/keluar, halaman yang dibuka, aksi, alamat IP (disamarkan), dan jenis perangkat dicatat untuk keamanan akun selama %d hari.', 'eventchecklist' ), (int) ecl_opt( 'log_retention_days', 180 ) );
+				?>
+			</li>
+			<li><strong><?php esc_html_e( 'Hak Anda:', 'eventchecklist' ); ?></strong> <?php esc_html_e( 'mengakses, memperbaiki, meminta salinan, menghapus, menarik persetujuan, dan mengajukan keberatan (Pasal 5–13), melalui menu Profil atau', 'eventchecklist' ); ?> <?php echo esc_html( $contact ); ?>. <?php esc_html_e( 'Permintaan diproses paling lama 3 × 24 jam.', 'eventchecklist' ); ?></li>
+		</ul>
+		<p class="ecl-pdp__btn">
+			<?php
+			printf(
+				/* translators: 1 button 2 controller */
+				esc_html__( 'Dengan menekan "%1$s", Anda meminta %2$s memproses data di atas sesuai rincian tersebut.', 'eventchecklist' ),
+				esc_html( $button ),
+				esc_html( $name )
+			);
+			?>
+		</p>
+		<?php
+		$body = ob_get_clean();
 		?>
 		<div class="ecl-pdp">
-			<p class="ecl-pdp__lead">
-				<?php
-				printf(
-					/* translators: 1 controller 2 data 3 purpose */
-					esc_html__( '%1$s memproses %2$s untuk %3$s.', 'eventchecklist' ),
-					'<strong>' . esc_html( $name ) . '</strong>', // phpcs:ignore WordPress.Security.EscapeOutput
-					esc_html( $t['data'] ),
-					esc_html( $t['purpose'] )
-				);
-				?>
-				<a href="<?php echo esc_url( self::policy_url() ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Kebijakan Privasi', 'eventchecklist' ); ?></a>.
-			</p>
-			<details>
-				<summary><?php esc_html_e( 'Rincian pemrosesan data pribadi', 'eventchecklist' ); ?></summary>
-				<ul>
-					<li><strong><?php esc_html_e( 'Dasar pemrosesan:', 'eventchecklist' ); ?></strong> <?php esc_html_e( 'pelaksanaan perjanjian penggunaan layanan (UU 27/2022 Pasal 20 ayat 2 huruf b).', 'eventchecklist' ); ?></li>
-					<li><strong><?php esc_html_e( 'Tujuan:', 'eventchecklist' ); ?></strong> <?php echo esc_html( $t['purpose'] ); ?>.</li>
-					<li><strong><?php esc_html_e( 'Jenis & rincian data:', 'eventchecklist' ); ?></strong> <?php echo esc_html( $t['data'] ); ?>. <?php esc_html_e( 'Kami tidak meminta NIK, tanggal lahir, atau data spesifik.', 'eventchecklist' ); ?></li>
-					<li><strong><?php esc_html_e( 'Masa retensi:', 'eventchecklist' ); ?></strong>
-						<?php
-						/* translators: %d months */
-						printf( esc_html__( 'selama akun aktif; data event disimpan hingga %d bulan setelah event selesai lalu dihapus/anonimkan, kecuali wajib disimpan menurut hukum.', 'eventchecklist' ), (int) ecl_opt( 'retention_months', 12 ) );
-						?>
-					</li>
-					<li><strong><?php esc_html_e( 'Jangka waktu pemrosesan:', 'eventchecklist' ); ?></strong> <?php esc_html_e( 'sejak pendaftaran sampai akun dihapus atau Anda menarik diri dari event.', 'eventchecklist' ); ?></li>
-					<li><strong><?php esc_html_e( 'Penerima:', 'eventchecklist' ); ?></strong> <?php esc_html_e( 'anggota tim event sesuai peran; penyedia hosting & email situs ini (prosesor). Masuk dengan Google berarti data akun diterima dari Google LLC yang berada di luar negeri (Pasal 56).', 'eventchecklist' ); ?></li>
-					<li><strong><?php esc_html_e( 'Hak Anda:', 'eventchecklist' ); ?></strong> <?php esc_html_e( 'mengakses, memperbaiki, meminta salinan, menghapus, menarik persetujuan, dan mengajukan keberatan (Pasal 5–13), melalui menu Profil atau', 'eventchecklist' ); ?> <?php echo esc_html( $contact ); ?>. <?php esc_html_e( 'Permintaan diproses paling lama 3 × 24 jam.', 'eventchecklist' ); ?></li>
-				</ul>
-			</details>
 			<input type="hidden" name="pdp_context" value="<?php echo esc_attr( $context ); ?>">
 			<input type="hidden" name="pdp_notice_version" value="<?php echo esc_attr( ecl_notice_version() ); ?>">
-			<p class="ecl-pdp__btn">
-				<?php
-				printf(
-					/* translators: 1 button 2 controller */
-					esc_html__( 'Dengan menekan "%1$s", Anda meminta %2$s memproses data di atas sesuai rincian tersebut.', 'eventchecklist' ),
-					esc_html( $button ),
-					esc_html( $name )
-				);
-				?>
-			</p>
+			<?php
+			self::info(
+				__( 'Data di formulir ini diproses sesuai UU PDP.', 'eventchecklist' ),
+				$body
+			);
+			?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Compact one-line privacy note with the full text in a popup.
+	 * Uses the native Popover API (no script needed in current browsers).
+	 *
+	 * @param string $line  Short visible sentence (plain text).
+	 * @param string $body  Popup HTML (already escaped).
+	 * @param string $title Popup title.
+	 */
+	public static function info( $line, $body, $title = '' ) {
+		static $n = 0;
+		$id    = 'ecl-pdp-' . ( ++$n ) . '-' . wp_rand( 100, 999 );
+		$title = $title ? $title : __( 'Informasi data pribadi', 'eventchecklist' );
+		?>
+		<p class="ecl-pdpline">
+			<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>
+			<span><?php echo esc_html( $line ); ?></span>
+			<button type="button" class="ecl-pdpline__btn" popovertarget="<?php echo esc_attr( $id ); ?>" aria-haspopup="dialog"><?php esc_html_e( 'Info data pribadi', 'eventchecklist' ); ?></button>
+		</p>
+		<div class="ecl-pdpop" id="<?php echo esc_attr( $id ); ?>" popover role="dialog" aria-labelledby="<?php echo esc_attr( $id ); ?>-t">
+			<div class="ecl-pdpop__h">
+				<strong id="<?php echo esc_attr( $id ); ?>-t"><?php echo esc_html( $title ); ?></strong>
+				<button type="button" class="ecl-pdpop__x" popovertarget="<?php echo esc_attr( $id ); ?>" popovertargetaction="hide" aria-label="<?php esc_attr_e( 'Tutup', 'eventchecklist' ); ?>">×</button>
+			</div>
+			<div class="ecl-pdpop__b">
+				<?php echo $body; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped by caller. ?>
+				<p class="ecl-pdpop__f"><a href="<?php echo esc_url( self::policy_url() ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Baca Kebijakan Privasi lengkap', 'eventchecklist' ); ?></a></p>
+			</div>
 		</div>
 		<?php
 	}
@@ -157,7 +200,7 @@ class ECL_Privacy {
 			. '<p><strong>Data yang dikumpulkan:</strong> nama, email, kata sandi terenkripsi; ID akun Google bila Anda memilih masuk dengan Google; peran & divisi dalam event; data kerja (tugas, komentar, file unggahan); nama, jabatan, dan nomor telepon anggota panitia/vendor yang diinput oleh pengurus event; catatan persetujuan (waktu, versi teks, hash IP).</p>'
 			. '<p><strong>Dasar & tujuan:</strong> pelaksanaan perjanjian layanan (UU 27/2022 Pasal 20 ayat 2 huruf b) untuk mengelola kepanitiaan event. Tidak ada pelacakan iklan, Pixel, atau Google Fonts eksternal.</p>'
 			. '<p><strong>Pihak penerima:</strong> anggota tim event sesuai hak akses; penyedia hosting/email. Login sosial melibatkan Google LLC dan Meta Platforms Inc. (transfer data lintas negara, Pasal 56).</p>'
-			. '<p><strong>Retensi:</strong> data akun selama akun aktif; data event hingga ' . (int) ecl_opt( 'retention_months', 12 ) . ' bulan setelah event selesai; log persetujuan disimpan sebagai bukti sesuai Pasal 24.</p>'
+			. '<p><strong>Retensi:</strong> data akun selama akun aktif; data event hingga ' . (int) ecl_opt( 'retention_months', 12 ) . ' bulan setelah event selesai; log persetujuan disimpan sebagai bukti sesuai Pasal 24; riwayat akses (waktu masuk/keluar, halaman yang dibuka, aksi, alamat IP yang disamarkan, dan jenis perangkat) disimpan ' . (int) ecl_opt( 'log_retention_days', 180 ) . ' hari untuk keamanan akun lalu dihapus otomatis.</p>'
 			. '<p><strong>Keamanan:</strong> file event disimpan di direktori privat dan hanya dapat diunduh oleh anggota berwenang; email notifikasi tidak memuat data keuangan atau data spesifik.</p>'
 			. '<p><strong>Hak subjek data:</strong> akses, perbaikan, salinan, penghapusan, penarikan persetujuan, dan keberatan melalui halaman Profil atau kontak pengendali. Permintaan ditanggapi maksimal 3 × 24 jam. Kebocoran data diberitahukan paling lambat 3 × 24 jam (Pasal 46).</p>';
 		wp_add_privacy_policy_content( 'Event Checklist Pro', wp_kses_post( $c ) );
@@ -264,6 +307,23 @@ class ECL_Privacy {
 					),
 				);
 			}
+			$logs = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . ECL_Install::table( 'access_log' ) . ' WHERE user_id = %d ORDER BY id DESC LIMIT 1000', $uid ) ); // phpcs:ignore WordPress.DB
+			$lt   = ECL_Log::types();
+			foreach ( $logs as $l ) {
+				$data[] = array(
+					'group_id'    => 'ecl-access-log',
+					'group_label' => __( 'Riwayat Akses', 'eventchecklist' ),
+					'item_id'     => 'ecl-log-' . $l->id,
+					'data'        => array(
+						array( 'name' => __( 'Waktu', 'eventchecklist' ), 'value' => $l->created_at ),
+						array( 'name' => __( 'Jenis', 'eventchecklist' ), 'value' => $lt[ $l->type ][0] ?? $l->type ),
+						array( 'name' => __( 'Objek', 'eventchecklist' ), 'value' => $l->object ),
+						array( 'name' => __( 'Detail', 'eventchecklist' ), 'value' => $l->detail ),
+						array( 'name' => __( 'IP', 'eventchecklist' ), 'value' => $l->ip ),
+						array( 'name' => __( 'Perangkat', 'eventchecklist' ), 'value' => $l->device ),
+					),
+				);
+			}
 			foreach ( array( 'google', 'facebook' ) as $p ) {
 				$v = get_user_meta( $uid, 'ecl_' . $p . '_id', true );
 				if ( $v ) {
@@ -298,6 +358,7 @@ class ECL_Privacy {
 			$removed += (int) $wpdb->query( $wpdb->prepare( 'UPDATE ' . ECL_Install::table( 'activity' ) . " SET message = %s WHERE user_id = %d AND type = 'comment'", __( '[komentar dihapus atas permintaan pemilik data]', 'eventchecklist' ), $uid ) ); // phpcs:ignore WordPress.DB
 			$wpdb->query( $wpdb->prepare( 'UPDATE ' . ECL_Install::table( 'activity' ) . ' SET user_id = 0 WHERE user_id = %d', $uid ) ); // phpcs:ignore WordPress.DB
 			$removed += (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM ' . ECL_Install::table( 'requests' ) . ' WHERE user_id = %d', $uid ) ); // phpcs:ignore WordPress.DB
+			$removed += (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM ' . ECL_Install::table( 'access_log' ) . ' WHERE user_id = %d', $uid ) ); // phpcs:ignore WordPress.DB
 			foreach ( array( 'google', 'facebook' ) as $p ) {
 				if ( delete_user_meta( $uid, 'ecl_' . $p . '_id' ) ) {
 					++$removed;

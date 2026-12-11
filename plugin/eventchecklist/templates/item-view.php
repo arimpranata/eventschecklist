@@ -70,9 +70,9 @@ $self_url = ECL_Frontend::url( array( 'ecl_event' => $event->id, 'ecl_module' =>
 							$pv = ECL_Files::provider( $f->url );
 							?>
 						<div class="ecl-file ecl-file--link">
-							<a class="ecl-file__thumb ecl-file__thumb--link" href="<?php echo esc_url( $f->url ); ?>" target="_blank" rel="noopener noreferrer" style="--pc:<?php echo esc_attr( $pv['color'] ); ?>" title="<?php echo esc_attr( $pv['label'] ); ?>"><span><?php echo esc_html( $pv['short'] ); ?></span></a>
+							<a class="ecl-file__thumb ecl-file__thumb--link" href="<?php echo esc_url( ECL_Files::url( $f ) ); ?>" target="_blank" rel="noopener noreferrer" style="--pc:<?php echo esc_attr( $pv['color'] ); ?>" title="<?php echo esc_attr( $pv['label'] ); ?>"><span><?php echo esc_html( $pv['short'] ); ?></span></a>
 							<div class="ecl-file__b">
-								<a href="<?php echo esc_url( $f->url ); ?>" class="ecl-file__n" target="_blank" rel="noopener noreferrer" title="<?php echo esc_attr( $f->url ); ?>"><?php echo esc_html( $f->name ); ?> <?php echo ecl_icon( 'link' ); // phpcs:ignore ?></a>
+								<a href="<?php echo esc_url( ECL_Files::url( $f ) ); ?>" class="ecl-file__n" target="_blank" rel="noopener noreferrer" title="<?php echo esc_attr( $f->url ); ?>"><?php echo esc_html( $f->name ); ?> <?php echo ecl_icon( 'link' ); // phpcs:ignore ?></a>
 								<small><?php echo isset( $labels[ $f->label ] ) ? ecl_badge( $labels[ $f->label ], 'final' === $f->label ? '#16a34a' : '#64748b' ) . ' ' : ''; // phpcs:ignore ?><?php echo esc_html( $pv['label'] . ' · ' . ecl_user_name( $f->user_id ) . ' · ' . mysql2date( 'j M H:i', $f->created_at ) ); ?></small>
 							</div>
 							<?php if ( $can_edit || ( (int) $f->user_id === get_current_user_id() && $can_upd ) ) : ?>
@@ -144,7 +144,15 @@ $self_url = ECL_Frontend::url( array( 'ecl_event' => $event->id, 'ecl_module' =>
 						<?php endif; ?>
 						<button class="ecl-btn ecl-btn--primary" type="submit" data-ecl-src-btn data-file="<?php esc_attr_e( 'Unggah', 'eventchecklist' ); ?>" data-link="<?php esc_attr_e( 'Simpan link', 'eventchecklist' ); ?>"><?php esc_html_e( 'Unggah', 'eventchecklist' ); ?></button>
 					</div>
-					<p class="ecl-pdp__mini"><?php esc_html_e( 'File yang diunggah disimpan privat dan hanya dapat diunduh anggota tim yang berwenang; link hanya terlihat oleh anggota tim, tetapi isinya tetap diatur oleh layanan tujuan. Hindari membagikan KTP/NIK atau data pribadi yang tidak diperlukan.', 'eventchecklist' ); ?></p>
+					<?php
+					ECL_Privacy::info(
+						__( 'File tersimpan privat; link hanya terlihat oleh tim.', 'eventchecklist' ),
+						'<p>' . esc_html__( 'File yang diunggah disimpan privat di server situs ini dan hanya dapat dibuka anggota tim yang berwenang. Setiap unduhan dan pembukaan link tercatat di riwayat akses.', 'eventchecklist' ) . '</p>'
+						. '<p>' . esc_html__( 'Link hanya terlihat oleh anggota tim, tetapi isinya tetap diatur oleh layanan tujuan (Google Drive, Canva, Figma, dll., yang bisa berada di luar negeri, Pasal 56). Atur izin berbagi link hanya untuk anggota tim.', 'eventchecklist' ) . '</p>'
+						. '<p>' . esc_html__( 'Hindari mengunggah KTP/NIK atau data pribadi yang tidak diperlukan (Pasal 16 ayat 2 huruf a).', 'eventchecklist' ) . '</p>',
+						__( 'File & link', 'eventchecklist' )
+					);
+					?>
 				</form>
 			<?php endif; ?>
 		</section>
