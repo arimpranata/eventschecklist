@@ -183,3 +183,10 @@
 .ecla .button .dashicons { line-height: 1; margin: 0; vertical-align: middle; }
 .ecla .button { min-height: 36px; padding: 0 12px; }
 .ecla .button-small { min-height: 30px; }
+
+.ecla-verlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; padding: 16px 0 6px; }
+.ecla-verlist div { background: var(--a-bg); border-radius: 10px; padding: 10px 12px; }
+.ecla-verlist small { display: block; color: var(--a-muted); font-size: 12px; }
+.ecla-verlist strong { font-size: 16px; }
+.ecla-btnrow { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0 14px; border-bottom: 1px solid #f0f1f6; }
+.ecla-warnline { margin: 8px 0 0; padding: 10px 12px; border-radius: 8px; background: #fffbeb; color: #92400e; font-size: 13px; }

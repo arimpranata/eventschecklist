@@ -1,0 +1,42 @@
+# Push a tag like v1.2.0 → builds the plugin & theme zips and publishes a
+# GitHub Release. WordPress sites with the plugin then see the update in
+# Dashboard → Updates.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check versions match the tag
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          P=$(sed -n 's/^ \* Version: *//p' plugin/eventchecklist/eventchecklist.php | tr -d '[:space:]')
+          C=$(sed -n "s/^define( 'ECL_VERSION', '\(.*\)' );/\1/p" plugin/eventchecklist/eventchecklist.php)
+          T=$(sed -n 's/^Version: *//p' theme/eventchecklist-theme/style.css | tr -d '[:space:]')
+          echo "tag=$TAG plugin=$P const=$C theme=$T"
+          if [ "$P" != "$TAG" ] || [ "$C" != "$TAG" ] || [ "$T" != "$TAG" ]; then
+            echo "::error::Samakan versi plugin (header + ECL_VERSION) dan tema (style.css) dengan tag $GITHUB_REF_NAME"
+            exit 1
+          fi
+
+      - name: Lint PHP
+        run: find plugin theme -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: Build zips
+        run: ./build.sh
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/eventchecklist-plugin.zip dist/eventchecklist-theme.zip \
+            --title "Event Check List $GITHUB_REF_NAME" --generate-notes

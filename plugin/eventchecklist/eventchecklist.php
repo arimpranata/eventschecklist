@@ -37,6 +37,7 @@ require_once ECL_DIR . 'includes/class-ecl-reports.php';
 require_once ECL_DIR . 'includes/class-ecl-notify.php';
 require_once ECL_DIR . 'includes/class-ecl-privacy.php';
 require_once ECL_DIR . 'includes/class-ecl-admin.php';
+require_once ECL_DIR . 'includes/class-ecl-updater.php';
 require_once ECL_DIR . 'includes/class-ecl-frontend.php';
 
 register_activation_hook( __FILE__, array( 'ECL_Install', 'activate' ) );
@@ -55,6 +56,7 @@ add_action(
 		ECL_Notify::init();
 		ECL_Privacy::init();
 		ECL_Admin::init();
+		ECL_Updater::init();
 		ECL_Frontend::init();
 	}
 );

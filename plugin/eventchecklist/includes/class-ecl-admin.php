@@ -129,7 +129,16 @@ class ECL_Admin {
 			'controller_contact' => sanitize_text_field( $in['controller_contact'] ?? '' ),
 			'notice_version'     => sanitize_text_field( $in['notice_version'] ?? '2026-12-v1' ),
 			'brand_color'        => sanitize_hex_color( $in['brand_color'] ?? '#6029fc' ) ? sanitize_hex_color( $in['brand_color'] ) : '#6029fc',
+			'gh_repo'            => preg_match( '#^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$#', trim( (string) ( $in['gh_repo'] ?? '' ) ) ) ? trim( $in['gh_repo'] ) : ECL_Updater::DEFAULT_REPO,
 		);
+		$t               = sanitize_text_field( $in['gh_token'] ?? '' );
+		$out['gh_token'] = '' === $t ? ( $old['gh_token'] ?? '' ) : $t;
+		if ( ! empty( $in['ecl_clear_gh_token'] ) ) {
+			$out['gh_token'] = '';
+		}
+		if ( ( $old['gh_repo'] ?? '' ) !== $out['gh_repo'] || ( $old['gh_token'] ?? '' ) !== $out['gh_token'] ) {
+			ECL_Updater::flush();
+		}
 		// Keep the secret when the field is left blank.
 		$v                           = sanitize_text_field( $in['google_client_secret'] ?? '' );
 		$out['google_client_secret'] = '' === $v ? ( $old['google_client_secret'] ?? '' ) : ( '__clear__' === $v ? '' : $v );
@@ -240,12 +249,16 @@ class ECL_Admin {
 			'notif'   => array( __( 'Notifikasi', 'eventchecklist' ), 'dashicons-email-alt' ),
 			'pdp'     => array( __( 'Privasi (UU PDP)', 'eventchecklist' ), 'dashicons-shield' ),
 			'tampil'  => array( __( 'Tampilan', 'eventchecklist' ), 'dashicons-admin-appearance' ),
+			'update'  => array( __( 'Pembaruan', 'eventchecklist' ), 'dashicons-update' ),
 			'halaman' => array( __( 'Halaman', 'eventchecklist' ), 'dashicons-admin-page' ),
 		);
 		?>
 		<div class="wrap ecla">
 			<?php self::header( __( 'Pengaturan', 'eventchecklist' ), __( 'Atur pendaftaran, login Google, notifikasi, dan kepatuhan pelindungan data pribadi.', 'eventchecklist' ) ); ?>
 			<?php settings_errors( 'ecl_settings' ); ?>
+			<?php if ( isset( $_GET['checked'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Pengecekan pembaruan selesai.', 'eventchecklist' ); ?></p></div>
+			<?php endif; ?>
 
 			<div class="ecla-stats">
 				<div class="ecla-stat"><span class="ecla-dot <?php echo $reg_on ? 'is-on' : 'is-off'; ?>"></span><div><small><?php esc_html_e( 'Pendaftaran', 'eventchecklist' ); ?></small><strong><?php echo $reg_on ? esc_html__( 'Terbuka', 'eventchecklist' ) : esc_html__( 'Ditutup', 'eventchecklist' ); ?></strong></div></div>
@@ -423,6 +436,66 @@ class ECL_Admin {
 								<?php
 							},
 							'ecla-bc'
+						);
+						?>
+					</section>
+
+					<?php
+					$st      = ECL_Updater::status();
+					$latest  = $st['version'] ?? '';
+					$tver    = ECL_Updater::theme_version();
+					$pending = ( $latest && version_compare( $latest, ECL_VERSION, '>' ) ) || ( $latest && $tver && version_compare( $latest, $tver, '>' ) );
+					?>
+					<section class="ecla-card" id="ecla-update">
+						<header class="ecla-card__h">
+							<h2><?php esc_html_e( 'Pembaruan dari GitHub', 'eventchecklist' ); ?>
+								<?php if ( $latest ) : ?><span class="ecla-pill <?php echo $pending ? 'is-warn' : 'is-on'; ?>"><?php echo $pending ? esc_html__( 'Ada versi baru', 'eventchecklist' ) : esc_html__( 'Terbaru', 'eventchecklist' ); ?></span><?php endif; ?>
+							</h2>
+							<p><?php esc_html_e( 'Plugin dan tema dicek ke GitHub Releases setiap 6 jam. Versi baru muncul di Dasbor → Pembaruan dan bisa dipasang dengan satu klik, seperti plugin biasa.', 'eventchecklist' ); ?></p>
+						</header>
+						<div class="ecla-verlist">
+							<div><small><?php esc_html_e( 'Plugin terpasang', 'eventchecklist' ); ?></small><strong><?php echo esc_html( ECL_VERSION ); ?></strong></div>
+							<div><small><?php esc_html_e( 'Tema terpasang', 'eventchecklist' ); ?></small><strong><?php echo esc_html( $tver ? $tver : '—' ); ?></strong></div>
+							<div><small><?php esc_html_e( 'Rilis terbaru di GitHub', 'eventchecklist' ); ?></small><strong><?php echo esc_html( $latest ? $latest : ( ! empty( $st['error'] ) ? __( 'Belum ada rilis', 'eventchecklist' ) : '—' ) ); ?></strong></div>
+							<div><small><?php esc_html_e( 'Terakhir dicek', 'eventchecklist' ); ?></small><strong><?php echo ! empty( $st['checked'] ) ? esc_html( human_time_diff( $st['checked'] ) . ' ' . __( 'lalu', 'eventchecklist' ) ) : '—'; ?></strong></div>
+						</div>
+						<?php if ( ! empty( $st['error'] ) && ! $latest ) : ?>
+							<p class="ecla-warnline">
+								<?php
+								/* translators: %s error */
+								printf( esc_html__( 'GitHub menjawab: %s. Pastikan repositori benar dan sudah punya rilis (tag vX.Y.Z) berisi eventchecklist-plugin.zip dan eventchecklist-theme.zip.', 'eventchecklist' ), esc_html( $st['error'] ) );
+								?>
+							</p>
+						<?php endif; ?>
+						<div class="ecla-btnrow">
+							<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=ecl_check_updates' ), 'ecl_check_updates' ) ); ?>"><span class="dashicons dashicons-update"></span> <?php esc_html_e( 'Cek pembaruan sekarang', 'eventchecklist' ); ?></a>
+							<?php if ( $pending ) : ?><a class="button button-primary" href="<?php echo esc_url( admin_url( 'update-core.php' ) ); ?>"><?php esc_html_e( 'Buka halaman Pembaruan', 'eventchecklist' ); ?></a><?php endif; ?>
+							<?php if ( ! empty( $st['url'] ) ) : ?><a class="button" href="<?php echo esc_url( $st['url'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Catatan rilis', 'eventchecklist' ); ?></a><?php endif; ?>
+						</div>
+						<?php
+						self::row(
+							__( 'Repositori', 'eventchecklist' ),
+							__( 'Format <code>pemilik/nama-repo</code>.', 'eventchecklist' ),
+							static function () use ( $get ) {
+								?>
+								<input id="ecla-repo" type="text" class="ecla-wide" name="ecl_settings[gh_repo]" value="<?php echo esc_attr( $get( 'gh_repo', ECL_Updater::DEFAULT_REPO ) ); ?>" spellcheck="false">
+								<?php
+							},
+							'ecla-repo'
+						);
+						self::row(
+							__( 'Token GitHub (opsional)', 'eventchecklist' ),
+							__( 'Hanya perlu bila repositori dibuat privat. Pakai fine-grained token dengan akses <strong>Contents: Read-only</strong> untuk repositori ini saja. Token hanya dikirim ke api.github.com.', 'eventchecklist' ),
+							static function () use ( $get ) {
+								$has = (bool) $get( 'gh_token' );
+								?>
+								<input id="ecla-ght" type="password" class="ecla-wide" name="ecl_settings[gh_token]" value="" placeholder="<?php echo $has ? esc_attr__( '•••••••• tersimpan', 'eventchecklist' ) : 'github_pat_…'; ?>" autocomplete="new-password" spellcheck="false">
+								<?php if ( $has ) : ?>
+									<label class="ecla-inline-check"><input type="checkbox" name="ecl_settings[ecl_clear_gh_token]" value="1"> <?php esc_html_e( 'Hapus token tersimpan', 'eventchecklist' ); ?></label>
+								<?php endif; ?>
+								<?php
+							},
+							'ecla-ght'
 						);
 						?>
 					</section>

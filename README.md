@@ -84,6 +84,18 @@ Tema sudah menyiapkan: judul & deskripsi beranda, gambar berbagi (`assets/img/so
 4. Kata kunci fokus untuk beranda dan artikel blog: *aplikasi event planner*, *checklist persiapan event*, *manajemen panitia event*, *timeline acara*, *template RAB event*, *proposal sponsor event*.
 5. Tulis artikel panduan (mis. "Checklist persiapan event H-60") dan tautkan ke halaman Daftar.
 
+## Pembaruan otomatis dari GitHub
+
+Plugin mengecek **GitHub Releases** repositori ini setiap 6 jam. Bila ada versi baru, plugin dan tema muncul di **Dasbor → Pembaruan** dan bisa dipasang dengan satu klik (atau otomatis bila *Enable auto-updates* diaktifkan). Status dan tombol *Cek pembaruan sekarang* ada di **Event Check List → Pengaturan → Pembaruan**.
+
+Cara merilis versi baru:
+
+1. Naikkan versi di `plugin/eventchecklist/eventchecklist.php` (header `Version` dan `ECL_VERSION`) dan di `theme/eventchecklist-theme/style.css`.
+2. Commit ke `main`, lalu buat tag yang sama: `git tag v1.2.0 && git push origin v1.2.0`.
+3. GitHub Action **Release** mengecek versi, lint PHP, menjalankan `build.sh`, dan menerbitkan rilis berisi `eventchecklist-plugin.zip` dan `eventchecklist-theme.zip`.
+
+Repositori publik tidak butuh token. Bila repositori dibuat privat, isi *Token GitHub* (fine-grained, **Contents: Read-only**, hanya repo ini) di Pengaturan. Pembaruan tema berjalan selama plugin aktif.
+
 ## Shortcode
 
 | Shortcode | Fungsi |
