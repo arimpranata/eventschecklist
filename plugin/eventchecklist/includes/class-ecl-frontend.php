@@ -119,6 +119,8 @@ class ECL_Frontend {
 						'saved'   => __( 'Tersimpan', 'eventchecklist' ),
 						'error'   => __( 'Gagal menyimpan', 'eventchecklist' ),
 						'confirm' => __( 'Yakin? Tindakan ini tidak dapat dibatalkan.', 'eventchecklist' ),
+						'rescheduled' => __( 'Jadwal diperbarui', 'eventchecklist' ),
+						'undo'        => __( 'Batalkan', 'eventchecklist' ),
 					),
 				)
 			);

@@ -80,11 +80,18 @@ for ( $i = 0; $i < $n; $i++ ) {
 		$weeks[] = array( 'start' => $i, 'ts' => $ts );
 	}
 }
+$any_edit = false;
+foreach ( $rows as $r ) {
+	if ( ECL_Access::can_edit_item( $r['it'] ) ) {
+		$any_edit = true;
+		break;
+	}
+}
 $t_today = $off( $today );
 $t_ev_s  = $ev_s ? $off( $ev_s ) : null;
 $t_ev_e  = $ev_s ? $off( $ev_e ) : null;
 ?>
-<div class="ecl-g" data-ecl-gantt data-zoom="<?php echo esc_attr( $zoom ); ?>" data-today="<?php echo (int) $t_today; ?>" style="--n:<?php echo (int) $n; ?>">
+<div class="ecl-g" data-ecl-gantt data-zoom="<?php echo esc_attr( $zoom ); ?>" data-today="<?php echo (int) $t_today; ?>" data-t0="<?php echo esc_attr( gmdate( 'Y-m-d', $t0 ) ); ?>" data-today-date="<?php echo esc_attr( $today ); ?>" style="--n:<?php echo (int) $n; ?>">
 	<div class="ecl-g__bar-top">
 		<div class="ecl-g__legend">
 			<?php foreach ( $def['statuses'] as $sk => $st ) : ?>
@@ -103,6 +110,9 @@ $t_ev_e  = $ev_s ? $off( $ev_e ) : null;
 		</div>
 	</div>
 
+	<?php if ( $any_edit ) : ?>
+		<p class="ecl-g__help" id="ecl-g-help"><?php esc_html_e( 'Geser bar untuk memindahkan jadwal, tarik ujung kiri/kanan untuk mengubah tanggal mulai atau deadline. Dengan keyboard: fokus pada bar, lalu ← → memindahkan 1 hari, Shift + ← → mengubah deadline.', 'eventchecklist' ); ?></p>
+	<?php endif; ?>
 	<div class="ecl-g__scroll" tabindex="0" aria-label="<?php esc_attr_e( 'Garis waktu, geser ke samping untuk melihat tanggal lain', 'eventchecklist' ); ?>">
 		<div class="ecl-g__grid">
 			<div class="ecl-g__head">
@@ -158,6 +168,16 @@ $t_ev_e  = $ev_s ? $off( $ev_e ) : null;
 					$rng  = $ms ? ecl_date( $r['e'], 'j M' ) : ecl_date( $r['s'], 'j M' ) . ' – ' . ecl_date( $r['e'], 'j M' );
 					$tip  = $it->title . ' · ' . ( $ms ? ecl_date( $r['e'] ) : ecl_date( $r['s'] ) . ' – ' . ecl_date( $r['e'] ) ) . ' · ' . $st['label'] . ( $p >= 0 ? ' · ' . $p . '%' : '' );
 					$late_days = $late ? (int) round( ( strtotime( $today ) - strtotime( $it->deadline ) ) / $day ) : 0;
+					$editable  = ECL_Access::can_edit_item( $it );
+					$drag      = $editable ? sprintf(
+						' data-ecl-drag-date="%d" data-x="%d" data-w="%d" data-pct="%d" data-done="%d" data-has-start="%d" aria-describedby="ecl-g-help"',
+						(int) $it->id,
+						$x,
+						$w,
+						$p,
+						ECL_Modules::is_done( $it ) ? 1 : 0,
+						isset( $def['fields']['start_date'] ) && ! empty( $it->start_date ) ? 1 : 0
+					) : '';
 					?>
 					<div class="ecl-g__row<?php echo $late ? ' is-late' : ''; ?>">
 						<div class="ecl-g__lab">
@@ -170,13 +190,17 @@ $t_ev_e  = $ev_s ? $off( $ev_e ) : null;
 						</div>
 						<div class="ecl-g__lane">
 							<?php if ( $ms ) : ?>
-								<a class="ecl-g__ms" href="<?php echo esc_url( $url ); ?>" style="--x:<?php echo (int) $x; ?>;--c:<?php echo esc_attr( $st['color'] ); ?>" title="<?php echo esc_attr( $tip ); ?>" aria-label="<?php echo esc_attr( $tip ); ?>"></a>
+								<a class="ecl-g__ms<?php echo $editable ? ' is-edit' : ''; ?>"<?php echo $drag; // phpcs:ignore ?> href="<?php echo esc_url( $url ); ?>" style="--x:<?php echo (int) $x; ?>;--c:<?php echo esc_attr( $st['color'] ); ?>" title="<?php echo esc_attr( $tip ); ?>" aria-label="<?php echo esc_attr( $tip ); ?>"></a>
 							<?php else : ?>
-								<a class="ecl-g__b" href="<?php echo esc_url( $url ); ?>" style="--x:<?php echo (int) $x; ?>;--w:<?php echo (int) $w; ?>;--c:<?php echo esc_attr( $st['color'] ); ?>" title="<?php echo esc_attr( $tip ); ?>" aria-label="<?php echo esc_attr( $tip ); ?>">
+								<a class="ecl-g__b<?php echo $editable ? ' is-edit' : ''; ?>"<?php echo $drag; // phpcs:ignore ?> href="<?php echo esc_url( $url ); ?>" style="--x:<?php echo (int) $x; ?>;--w:<?php echo (int) $w; ?>;--c:<?php echo esc_attr( $st['color'] ); ?>" title="<?php echo esc_attr( $tip ); ?>" aria-label="<?php echo esc_attr( $tip ); ?>">
 									<span style="width:<?php echo (int) max( 0, $p ); ?>%"></span>
+									<?php if ( $editable ) : ?>
+										<?php if ( isset( $def['fields']['start_date'] ) ) : ?><i class="ecl-g__h ecl-g__h--l" data-h="l" aria-hidden="true"></i><?php endif; ?>
+										<i class="ecl-g__h ecl-g__h--r" data-h="r" aria-hidden="true"></i>
+									<?php endif; ?>
 								</a>
 							<?php endif; ?>
-							<span class="ecl-g__txt" style="--x:<?php echo (int) ( $x + $w ); ?>">
+							<span class="ecl-g__txt" data-late-label="<?php echo esc_attr__( 'terlambat %d hari', 'eventchecklist' ); ?>" style="--x:<?php echo (int) ( $x + $w ); ?>">
 								<?php echo esc_html( $rng ); ?><?php echo $p >= 0 ? ' · ' . (int) $p . '%' : ''; ?>
 								<?php if ( $late ) : ?><b><?php echo esc_html( sprintf( /* translators: %d days */ _n( 'terlambat %d hari', 'terlambat %d hari', $late_days, 'eventchecklist' ), $late_days ) ); ?></b><?php endif; ?>
 							</span>

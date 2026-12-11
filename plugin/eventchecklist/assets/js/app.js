@@ -5,14 +5,21 @@
 	var $ = function (s, c) { return (c || document).querySelector(s); };
 	var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
-	function toast(msg, bad) {
+	function toast(msg, bad, action, onAction) {
 		var t = document.createElement('div');
 		t.className = 'ecl-toast' + (bad ? ' is-bad' : '');
 		t.setAttribute('role', 'status');
 		t.textContent = msg;
+		var close = function () { t.classList.remove('is-in'); setTimeout(function () { t.remove(); }, 300); };
+		if (action) {
+			var b = document.createElement('button');
+			b.type = 'button'; b.textContent = action;
+			b.addEventListener('click', function () { close(); onAction(); });
+			t.appendChild(b);
+		}
 		document.body.appendChild(t);
 		setTimeout(function () { t.classList.add('is-in'); }, 10);
-		setTimeout(function () { t.classList.remove('is-in'); setTimeout(function () { t.remove(); }, 300); }, 2600);
+		setTimeout(close, action ? 6000 : 2600);
 	}
 
 	function api(id, body) {
@@ -197,6 +204,127 @@
 		});
 		var t = g.querySelector('[data-ecl-today]');
 		if (t) { t.addEventListener('click', function () { toToday(true); }); }
+	});
+
+	// Gantt: drag a bar to move it, drag its ends to change start/deadline.
+	$$('[data-ecl-gantt]').forEach(function (g) {
+		var DAY = 86400000;
+		var t0 = Date.UTC.apply(null, (g.getAttribute('data-t0') || '1970-01-01').split('-').map(function (v, i) { return i === 1 ? v - 1 : +v; }));
+		var todayOff = parseInt(g.getAttribute('data-today'), 10) || 0;
+		var n = parseInt(getComputedStyle(g).getPropertyValue('--n'), 10) || 1;
+		var lang = document.documentElement.lang || 'id';
+		var fmt; try { fmt = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', timeZone: 'UTC' }); } catch (e) { fmt = { format: function (d) { return d.toISOString().slice(0, 10); } }; }
+		var iso = function (off) { return new Date(t0 + off * DAY).toISOString().slice(0, 10); };
+		var nice = function (off) {
+			var d = new Date(t0 + off * DAY);
+			if (!fmt.formatToParts) { return fmt.format(d); }
+			var o = {}; fmt.formatToParts(d).forEach(function (p) { o[p.type] = p.value; });
+			return o.day + ' ' + (o.month || '').replace('.', '');
+		};
+		var range = function (x, w) { return w <= 1 ? nice(x) : nice(x) + ' – ' + nice(x + w - 1); };
+		var dw = function () { return parseFloat(getComputedStyle(g).getPropertyValue('--dw')) || 16; };
+
+		var paint = function (el, x, w) {
+			el.style.setProperty('--x', x);
+			if (el.classList.contains('ecl-g__b')) { el.style.setProperty('--w', w); }
+			var lane = el.parentNode, txt = lane.querySelector('.ecl-g__txt');
+			if (txt) {
+				txt.style.setProperty('--x', x + w);
+				var pct = parseInt(el.getAttribute('data-pct'), 10);
+				var late = el.getAttribute('data-done') !== '1' && (x + w - 1) < todayOff;
+				txt.textContent = range(x, w) + (pct >= 0 ? ' · ' + pct + '%' : '');
+				if (late) {
+					var b = document.createElement('b');
+					b.textContent = (txt.getAttribute('data-late-label') || '%d').replace('%d', todayOff - (x + w - 1));
+					txt.appendChild(document.createTextNode(' ')); txt.appendChild(b);
+				}
+				lane.parentNode.classList.toggle('is-late', late);
+			}
+		};
+		var save = function (el, x, w, ox, ow) {
+			var id = el.getAttribute('data-ecl-drag-date');
+			var body = { deadline: iso(x + w - 1) };
+			var isBar = el.classList.contains('ecl-g__b');
+			if (isBar || el.getAttribute('data-has-start') === '1') { body.start_date = iso(x); }
+			el.classList.add('is-saving');
+			return fetch(cfg.rest + 'items/' + id + '/dates', {
+				method: 'POST', credentials: 'same-origin',
+				headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce },
+				body: JSON.stringify(body)
+			}).then(function (r) { return r.json().then(function (j) { if (!r.ok) { throw new Error(j.message || cfg.i18n.error); } return j; }); })
+				.then(function () {
+					el.setAttribute('data-x', x); el.setAttribute('data-w', w);
+					toast((cfg.i18n.rescheduled || 'Jadwal diperbarui') + ': ' + range(x, w), false, cfg.i18n.undo || 'Batalkan', function () { paint(el, ox, ow); save(el, ox, ow, x, w); });
+				})
+				.catch(function (err) {
+					var px = +el.getAttribute('data-x'), pw = +el.getAttribute('data-w');
+					paint(el, px, pw); toast(err.message, true);
+				})
+				.then(function () { el.classList.remove('is-saving'); });
+		};
+
+		var st = null, tip = null;
+		g.addEventListener('pointerdown', function (e) {
+			var el = e.target.closest('[data-ecl-drag-date]');
+			if (!el || e.button !== 0 || el.classList.contains('is-saving')) { return; }
+			var h = e.target.getAttribute('data-h') || 'm';
+			st = { el: el, h: h, sx: e.clientX, x: +el.getAttribute('data-x'), w: +el.getAttribute('data-w'), moved: false, nx: 0, nw: 0, id: e.pointerId };
+			st.nx = st.x; st.nw = st.w;
+		});
+		g.addEventListener('pointermove', function (e) {
+			if (!st || e.pointerId !== st.id) { return; }
+			var dx = e.clientX - st.sx;
+			if (!st.moved) {
+				if (Math.abs(dx) < 4) { return; }
+				st.moved = true;
+				try { st.el.setPointerCapture(e.pointerId); } catch (err) {}
+				st.el.classList.add('is-drag'); g.classList.add('is-dragging');
+				tip = document.createElement('span'); tip.className = 'ecl-g__tip'; st.el.parentNode.appendChild(tip);
+			}
+			var d = Math.round(dx / dw()), x = st.x, w = st.w;
+			if (st.h === 'm') { x = Math.max(0, Math.min(n - w, st.x + d)); }
+			else if (st.h === 'l') { x = Math.max(0, Math.min(st.x + st.w - 1, st.x + d)); w = st.w - (x - st.x); }
+			else { w = Math.max(1, Math.min(n - st.x, st.w + d)); }
+			st.nx = x; st.nw = w;
+			paint(st.el, x, w);
+			tip.textContent = range(x, w);
+			tip.style.left = 'calc(var(--dw) * ' + (x + w / 2) + ')';
+		});
+		var end = function (e) {
+			if (!st || (e && e.pointerId !== st.id)) { return; }
+			var s = st; st = null;
+			if (tip) { tip.remove(); tip = null; }
+			s.el.classList.remove('is-drag'); g.classList.remove('is-dragging');
+			if (!s.moved) { return; }
+			// Swallow the click that follows a drag so the link does not open.
+			var swallow = function (ev) { ev.preventDefault(); ev.stopPropagation(); };
+			s.el.addEventListener('click', swallow, true);
+			setTimeout(function () { s.el.removeEventListener('click', swallow, true); }, 50);
+			if (s.nx !== s.x || s.nw !== s.w) { save(s.el, s.nx, s.nw, s.x, s.w); }
+		};
+		g.addEventListener('pointerup', end);
+		g.addEventListener('pointercancel', function (e) { if (st && st.moved) { paint(st.el, st.x, st.w); } end(e); });
+		g.addEventListener('dragstart', function (e) { if (e.target.closest && e.target.closest('[data-ecl-drag-date]')) { e.preventDefault(); } });
+
+		// Keyboard: arrows move by one day, Shift+arrows change the deadline.
+		var kt = null, korig = null;
+		g.addEventListener('keydown', function (e) {
+			var el = e.target.closest && e.target.closest('[data-ecl-drag-date]');
+			if (!el || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) { return; }
+			e.preventDefault();
+			var d = e.key === 'ArrowLeft' ? -1 : 1;
+			var x = +(el.getAttribute('data-kx') || el.getAttribute('data-x')), w = +(el.getAttribute('data-kw') || el.getAttribute('data-w'));
+			if (!korig || korig.el !== el) { korig = { el: el, x: +el.getAttribute('data-x'), w: +el.getAttribute('data-w') }; }
+			if (e.shiftKey && el.classList.contains('ecl-g__b')) { w = Math.max(1, Math.min(n - x, w + d)); } else { x = Math.max(0, Math.min(n - w, x + d)); }
+			el.setAttribute('data-kx', x); el.setAttribute('data-kw', w);
+			paint(el, x, w);
+			clearTimeout(kt);
+			kt = setTimeout(function () {
+				el.removeAttribute('data-kx'); el.removeAttribute('data-kw');
+				var o = korig; korig = null;
+				if (o.x !== x || o.w !== w) { save(el, x, w, o.x, o.w); }
+			}, 700);
+		});
 	});
 
 	// Print.
