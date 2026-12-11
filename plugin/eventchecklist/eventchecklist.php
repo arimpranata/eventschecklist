@@ -3,7 +3,7 @@
  * Plugin Name:       Event Checklist Pro
  * Plugin URI:        https://github.com/arimpranata/eventschecklist
  * Description:       Event planner & checklist multi-event dan multi-vendor: timeline, daftar desain, files, divisi, vendor, team inti & pendukung, surat-menyurat, RAB, proposal sponsor, laporan untuk ketua event & ketua divisi, serta login Google/email dan tautan undangan tim.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Event Checklist
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ECL_VERSION', '1.1.0' );
+define( 'ECL_VERSION', '1.2.0' );
 define( 'ECL_FILE', __FILE__ );
 define( 'ECL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ECL_URL', plugin_dir_url( __FILE__ ) );

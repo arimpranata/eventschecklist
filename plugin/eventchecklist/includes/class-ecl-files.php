@@ -146,6 +146,96 @@ class ECL_Files {
 	}
 
 	/**
+	 * Attach an external link (Google Drive, Canva, Figma, …) instead of a file.
+	 *
+	 * @param object $item  Item.
+	 * @param string $url   URL.
+	 * @param string $name  Display name (optional).
+	 * @param string $label draft|final|reference.
+	 * @return true|string True or error message.
+	 */
+	public static function add_link( $item, $url, $name = '', $label = '' ) {
+		$url = trim( (string) $url );
+		if ( '' === $url ) {
+			return __( 'Isi alamat link.', 'eventchecklist' );
+		}
+		if ( ! preg_match( '#^https?://#i', $url ) ) {
+			$url = 'https://' . $url;
+		}
+		$url  = esc_url_raw( $url, array( 'http', 'https' ) );
+		$host = $url ? wp_parse_url( $url, PHP_URL_HOST ) : '';
+		if ( ! $url || ! $host || false === strpos( $host, '.' ) || strlen( $url ) > 2000 ) {
+			return __( 'Link tidak valid. Gunakan alamat lengkap yang diawali https://', 'eventchecklist' );
+		}
+		$name = sanitize_text_field( (string) $name );
+		if ( '' === $name ) {
+			$p    = self::provider( $url );
+			$path = trim( (string) wp_parse_url( $url, PHP_URL_PATH ), '/' );
+			$last = $path ? urldecode( basename( $path ) ) : '';
+			$name = $p['key'] && 'other' !== $p['key'] ? $p['label'] : preg_replace( '/^www\./', '', $host );
+			if ( $last && 'other' === $p['key'] && strlen( $last ) < 80 && preg_match( '/\.[a-z0-9]{2,5}$/i', $last ) ) {
+				$name = $last;
+			}
+		}
+		ECL_Repo::add_file(
+			array(
+				'event_id' => (int) $item->event_id,
+				'item_id'  => (int) $item->id,
+				'user_id'  => get_current_user_id(),
+				'name'     => substr( $name, 0, 255 ),
+				'path'     => '',
+				'mime'     => 'link',
+				'size'     => 0,
+				'label'    => in_array( $label, array( 'draft', 'final', 'reference' ), true ) ? $label : '',
+				'url'      => $url,
+			)
+		);
+		return true;
+	}
+
+	/**
+	 * Is this row a link?
+	 *
+	 * @param object $f File row.
+	 * @return bool
+	 */
+	public static function is_link( $f ) {
+		return 'link' === $f->mime && ! empty( $f->url );
+	}
+
+	/**
+	 * Recognise common storage / design services.
+	 *
+	 * @param string $url URL.
+	 * @return array key, label, short, color
+	 */
+	public static function provider( $url ) {
+		$h   = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		$map = array(
+			'gdocs'    => array( array( 'docs.google.com' ), 'Google Docs', 'G', '#1a73e8' ),
+			'gdrive'   => array( array( 'drive.google.com' ), 'Google Drive', 'G', '#1e8e3e' ),
+			'canva'    => array( array( 'canva.com', 'canva.link' ), 'Canva', 'C', '#7d2ae8' ),
+			'figma'    => array( array( 'figma.com' ), 'Figma', 'F', '#f24e1e' ),
+			'dropbox'  => array( array( 'dropbox.com', 'db.tt' ), 'Dropbox', 'D', '#0061fe' ),
+			'onedrive' => array( array( 'onedrive.live.com', '1drv.ms', 'sharepoint.com' ), 'OneDrive', 'O', '#0078d4' ),
+			'youtube'  => array( array( 'youtube.com', 'youtu.be' ), 'YouTube', '▶', '#ff0000' ),
+			'wetrans'  => array( array( 'wetransfer.com', 'we.tl' ), 'WeTransfer', 'W', '#409fff' ),
+			'notion'   => array( array( 'notion.so', 'notion.site' ), 'Notion', 'N', '#111111' ),
+			'trello'   => array( array( 'trello.com' ), 'Trello', 'T', '#0079bf' ),
+			'behance'  => array( array( 'behance.net' ), 'Behance', 'Bē', '#1769ff' ),
+			'mega'     => array( array( 'mega.nz' ), 'MEGA', 'M', '#d9272e' ),
+		);
+		foreach ( $map as $k => $m ) {
+			foreach ( $m[0] as $d ) {
+				if ( $h === $d || substr( $h, -strlen( '.' . $d ) ) === '.' . $d ) {
+					return array( 'key' => $k, 'label' => $m[1], 'short' => $m[2], 'color' => $m[3] );
+				}
+			}
+		}
+		return array( 'key' => 'other', 'label' => preg_replace( '/^www\./', '', $h ), 'short' => '↗', 'color' => '#475569' );
+	}
+
+	/**
 	 * Absolute path of file row.
 	 *
 	 * @param object $f File row.
@@ -161,8 +251,8 @@ class ECL_Files {
 	 * @param object $f File row.
 	 */
 	public static function delete( $f ) {
-		$p = self::path( $f );
-		if ( file_exists( $p ) ) {
+		$p = self::is_link( $f ) ? '' : self::path( $f );
+		if ( $p && is_file( $p ) ) {
 			wp_delete_file( $p );
 		}
 		ECL_Repo::delete_file_row( $f->id );
@@ -176,6 +266,9 @@ class ECL_Files {
 	 * @return string
 	 */
 	public static function url( $f, $inline = false ) {
+		if ( self::is_link( $f ) ) {
+			return $f->url;
+		}
 		$args = array(
 			'ecl_file' => (int) $f->id,
 			'_wpnonce' => wp_create_nonce( 'ecl_file_' . $f->id ),
@@ -221,6 +314,10 @@ class ECL_Files {
 		$item = $f ? ECL_Repo::item( $f->item_id ) : null;
 		if ( ! $f || ! $item || ! ECL_Access::can_view_item( $item ) ) {
 			wp_die( esc_html__( 'Anda tidak memiliki akses ke file ini.', 'eventchecklist' ), 403 );
+		}
+		if ( self::is_link( $f ) ) {
+			wp_redirect( esc_url_raw( $f->url ) ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- external link saved by the team.
+			exit;
 		}
 		$path = self::path( $f );
 		if ( ! file_exists( $path ) ) {

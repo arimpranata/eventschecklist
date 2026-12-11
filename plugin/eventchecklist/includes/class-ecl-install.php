@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class ECL_Install {
 
-	const DB_VERSION = '1.1.0';
+	const DB_VERSION = '1.2.0';
 
 	/**
 	 * Activation.
@@ -157,6 +157,7 @@ class ECL_Install {
   mime varchar(100) NOT NULL DEFAULT '',
   size bigint(20) unsigned NOT NULL DEFAULT 0,
   label varchar(30) NOT NULL DEFAULT '',
+  url varchar(2000) NOT NULL DEFAULT '',
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
   KEY event_id (event_id),

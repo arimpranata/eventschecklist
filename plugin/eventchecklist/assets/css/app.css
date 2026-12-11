@@ -578,3 +578,21 @@
 .ecl-copy input { border: 1px solid var(--ecl-line); border-radius: 8px; padding: 6px 8px; }
 .ecl-links__new > summary { width: 100%; box-sizing: border-box; }
 .ecl-jreq__form select { padding: 6px 10px; border: 1px solid var(--ecl-line); border-radius: 8px; background: #fff; color: var(--ecl-text); font: inherit; font-size: 13.5px; }
+
+/* Attachments: links */
+.ecl-file__thumb--link { display: grid; place-items: center; background: color-mix(in srgb, var(--pc) 12%, #fff); border: 1px solid color-mix(in srgb, var(--pc) 28%, #fff); }
+.ecl-file__thumb--link span { font-weight: 800; font-size: 18px; color: var(--pc); }
+.ecl-file__n .ecl-ico { width: 13px; height: 13px; vertical-align: -1px; opacity: .6; }
+.ecl-srcsw { display: inline-flex; gap: 2px; padding: 3px; margin: 14px 0 10px; border-radius: 10px; background: var(--ecl-line-2); }
+.ecl-srcsw label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 600; color: var(--ecl-muted); cursor: pointer; }
+.ecl-srcsw label .ecl-ico { width: 15px; height: 15px; }
+.ecl-srcsw input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ecl-srcsw label:has(input:checked) { background: #fff; color: var(--ecl-text); box-shadow: 0 1px 3px rgba(15,23,42,.1); }
+.ecl-srcsw label:has(input:focus-visible) { outline: 2px solid var(--ecl-brand); outline-offset: 1px; }
+.ecl-src[hidden] { display: none !important; }
+.ecl-linkin { display: grid; grid-template-columns: 2fr 1fr; gap: 10px 12px; }
+.ecl-linkin .ecl-help { grid-column: 1 / -1; margin: 0; }
+.ecl-linkin input, .ecl-linkrow input { width: 100%; border: 1px solid var(--ecl-line); border-radius: var(--ecl-radius-sm); padding: 9px 12px; background: #fff; }
+.ecl-linkrow { display: grid; grid-template-columns: auto 2fr 1fr; gap: 8px; align-items: center; margin-top: 10px; }
+.ecl-linkrow__or { font-size: 13px; color: var(--ecl-muted); white-space: nowrap; }
+@media (max-width: 720px) { .ecl-linkin, .ecl-linkrow { grid-template-columns: 1fr; } }

@@ -163,6 +163,22 @@
 		input.addEventListener('change', render);
 	});
 
+	// Attachment source switch: upload file / paste link.
+	$$('[data-ecl-srcsw]').forEach(function (sw) {
+		var form = sw.closest('form'), panes = form.querySelectorAll('[data-ecl-src]'), btn = form.querySelector('[data-ecl-src-btn]');
+		function apply() {
+			var v = (sw.querySelector('input:checked') || {}).value || 'file';
+			Array.prototype.forEach.call(panes, function (p) {
+				var on = p.getAttribute('data-ecl-src') === v;
+				p.hidden = !on;
+				Array.prototype.forEach.call(p.querySelectorAll('input'), function (i) { i.disabled = !on; });
+			});
+			var u = form.querySelector('[name=link_url]'); if (u) { u.required = v === 'link'; }
+			if (btn) { btn.textContent = btn.getAttribute('data-' + v); }
+		}
+		sw.addEventListener('change', apply); apply();
+	});
+
 	// Gantt: zoom (day/week/month) and jump to today.
 	$$('[data-ecl-gantt]').forEach(function (g) {
 		var sc = g.querySelector('.ecl-g__scroll');

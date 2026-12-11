@@ -74,7 +74,7 @@ $back       = $item ? ECL_Frontend::url( array( 'ecl_event' => $event->id, 'ecl_
 		}
 		?>
 		<div class="ecl-field">
-			<label for="ecl_files"><?php esc_html_e( 'Lampiran / Upload File', 'eventchecklist' ); ?></label>
+			<label for="ecl_files"><?php esc_html_e( 'Lampiran: upload file atau link', 'eventchecklist' ); ?></label>
 			<div class="ecl-drop" data-ecl-dropzone>
 				<?php echo ecl_icon( 'upload' ); // phpcs:ignore ?>
 				<p><strong><?php esc_html_e( 'Tarik file ke sini', 'eventchecklist' ); ?></strong> <?php esc_html_e( 'atau klik untuk memilih', 'eventchecklist' ); ?></p>
@@ -82,6 +82,12 @@ $back       = $item ? ECL_Frontend::url( array( 'ecl_event' => $event->id, 'ecl_
 				<input type="file" id="ecl_files" name="ecl_files[]" multiple>
 				<ul class="ecl-drop__list" data-ecl-filelist></ul>
 			</div>
+			<div class="ecl-linkrow">
+				<span class="ecl-linkrow__or"><?php esc_html_e( 'atau tempel link', 'eventchecklist' ); ?></span>
+				<input type="text" name="link_url" autocomplete="url" spellcheck="false" inputmode="url" maxlength="2000" placeholder="https://drive.google.com/… · canva.com · figma.com" aria-label="<?php esc_attr_e( 'Alamat link', 'eventchecklist' ); ?>">
+				<input type="text" name="link_name" maxlength="200" placeholder="<?php esc_attr_e( 'Nama link (opsional)', 'eventchecklist' ); ?>" aria-label="<?php esc_attr_e( 'Nama link', 'eventchecklist' ); ?>">
+			</div>
+			<small class="ecl-help"><?php esc_html_e( 'Link Google Drive, Canva, Figma, Dropbox, OneDrive, dll. disimpan sebagai lampiran tanpa mengunggah file ke server.', 'eventchecklist' ); ?></small>
 			<?php if ( 'design' === $module ) : ?>
 				<select name="file_label" class="ecl-inline-select" aria-label="<?php esc_attr_e( 'Jenis file', 'eventchecklist' ); ?>">
 					<option value="draft"><?php esc_html_e( 'Draft / preview', 'eventchecklist' ); ?></option>

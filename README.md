@@ -14,10 +14,13 @@ Paket WordPress untuk mengelola **banyak event sekaligus** beserta vendor, tim, 
 ## Fitur
 
 - **Multi event**: tiap event punya anggota, peran, dan data sendiri. Pengalih event di sidebar.
-- **10 modul checklist**, masing-masing dengan field lengkap: judul, deskripsi, status, progres %, target, tanggal mulai, deadline, prioritas, PIC, divisi, vendor, unggah file, komentar, dan riwayat aktivitas.
+- **10 modul checklist**, masing-masing dengan field lengkap: judul, deskripsi, status, progres %, target, tanggal mulai, deadline, prioritas, PIC, divisi, vendor, unggah file **atau tempel link**, komentar, dan riwayat aktivitas.
   - **Timeline**: milestone H-60 s.d. H+14 (tampilan Gantt di laporan).
   - **Daftar Desain**: jenis desain, ukuran/format, kanal, revisi, link referensi, file final, alur *Brief → Draft → Review → Revisi → Disetujui → Final*. Tampilan tabel atau **papan Kanban** (drag & drop).
   - **Files**: repositori dokumen event, file disimpan privat.
+- **Lampiran link (semua modul & divisi)**: selain upload ke server, tempel link Google Drive/Docs, Canva, Figma, Dropbox, OneDrive/SharePoint, WeTransfer, Notion, YouTube, dll. Cocok untuk file desain besar tanpa membebani hosting. Link tampil dengan ikon layanan, label *Draft/Final/Referensi*, dibuka di tab baru, dan hanya terlihat oleh anggota tim yang berhak.
+
+  ![Lampiran file & link](docs/screenshots/13-lampiran-link.png)
   - **Divisi**, **Tim Inti**, **Tim Pendukung**, **Vendor** (kontrak, nilai, pembayaran).
   - **Surat-menyurat**: nomor surat, masuk/keluar, tujuan, tanggal kirim/balas.
   - **RAB**: qty × harga satuan dihitung otomatis, realisasi, persetujuan.
@@ -111,6 +114,7 @@ Template bisa ditimpa dari tema: salin file dari `plugin/eventchecklist/template
 ## Keamanan & privasi (UU 27/2022)
 
 - File unggahan disimpan di `uploads/ecl-private/` (diblokir `.htaccess`), dibuka hanya lewat pemeriksaan hak akses; nama file diacak, tipe file dibatasi.
+- Lampiran link disimpan sebagai alamat saja (hanya `http`/`https`); isinya tetap di layanan pihak ketiga, jadi atur izin berbagi link di layanan tersebut agar hanya tim yang bisa membuka.
 - Semua aksi memakai nonce & pemeriksaan kemampuan; percobaan login dibatasi; honeypot pada form.
 - Form daftar, permintaan bergabung, dan undangan memuat pemberitahuan 7 unsur Pasal 21; bukti pemberitahuan disimpan (waktu, versi teks, konteks, tujuan, hash IP) di Log PDP. Layanan dinyatakan untuk pengguna 18 tahun ke atas.
 - Tidak ada skrip pihak ketiga, Google Fonts, atau Gravatar (avatar memakai inisial).

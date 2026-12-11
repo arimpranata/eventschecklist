@@ -371,6 +371,7 @@ class ECL_Actions {
 			/* translators: %d count */
 			ECL_Repo::log( $event_id, $item_id, sprintf( _n( 'mengunggah %d file', 'mengunggah %d file', $n, 'eventchecklist' ), $n ) );
 		}
+		$errors = array_merge( $errors, self::save_links( $item ) );
 		$url = ECL_Frontend::url( array( 'ecl_event' => $event_id, 'ecl_module' => $module, 'ecl_item' => $item_id ) );
 		if ( $errors ) {
 			ECL_Auth::back( $url, implode( ' ', $errors ) );
@@ -401,13 +402,46 @@ class ECL_Actions {
 		if ( ! $item || ! ECL_Access::can_update_item( $item ) ) {
 			self::deny();
 		}
-		list( $n, $errors ) = ECL_Files::handle_upload( $item, 'ecl_files', sanitize_key( self::p( 'file_label', '' ) ) );
-		if ( $n ) {
-			/* translators: %d count */
-			ECL_Repo::log( $item->event_id, $item->id, sprintf( _n( 'mengunggah %d file', 'mengunggah %d file', $n, 'eventchecklist' ), $n ) );
+		$has_files = ! empty( $_FILES['ecl_files']['name'][0] ); // phpcs:ignore WordPress.Security.NonceVerification
+		$n         = 0;
+		$errors    = array();
+		if ( $has_files ) {
+			list( $n, $errors ) = ECL_Files::handle_upload( $item, 'ecl_files', sanitize_key( self::p( 'file_label', '' ) ) );
+			if ( $n ) {
+				/* translators: %d count */
+				ECL_Repo::log( $item->event_id, $item->id, sprintf( _n( 'mengunggah %d file', 'mengunggah %d file', $n, 'eventchecklist' ), $n ) );
+			}
 		}
-		$url = ECL_Frontend::url( array( 'ecl_event' => $item->event_id, 'ecl_module' => $item->module, 'ecl_item' => $item->id ) );
-		ECL_Auth::back( $url, $errors ? implode( ' ', $errors ) : __( 'File terunggah.', 'eventchecklist' ), $errors ? 'error' : 'ok' );
+		$before = count( $errors );
+		$errors = array_merge( $errors, self::save_links( $item ) );
+		$links  = '' !== trim( (string) self::p( 'link_url' ) ) && count( $errors ) === $before;
+		$url    = ECL_Frontend::url( array( 'ecl_event' => $item->event_id, 'ecl_module' => $item->module, 'ecl_item' => $item->id ) );
+		if ( ! $has_files && '' === trim( (string) self::p( 'link_url' ) ) ) {
+			ECL_Auth::back( $url, __( 'Pilih file atau isi link terlebih dahulu.', 'eventchecklist' ) );
+		}
+		$ok = $links && ! $n ? __( 'Link tersimpan.', 'eventchecklist' ) : ( $links ? __( 'File dan link tersimpan.', 'eventchecklist' ) : __( 'File terunggah.', 'eventchecklist' ) );
+		ECL_Auth::back( $url, $errors ? implode( ' ', $errors ) : $ok, $errors ? 'error' : 'ok' );
+	}
+
+	/**
+	 * Save the optional link fields of a form.
+	 *
+	 * @param object $item Item.
+	 * @return array Errors.
+	 */
+	private static function save_links( $item ) {
+		$link = trim( (string) self::p( 'link_url' ) );
+		if ( '' === $link ) {
+			return array();
+		}
+		$res = ECL_Files::add_link( $item, $link, self::p( 'link_name' ), sanitize_key( self::p( 'link_label', self::p( 'file_label', '' ) ) ) );
+		if ( true !== $res ) {
+			return array( $res );
+		}
+		$p = ECL_Files::provider( $link );
+		/* translators: %s provider */
+		ECL_Repo::log( $item->event_id, $item->id, sprintf( __( 'menambahkan link %s', 'eventchecklist' ), $p['label'] ) );
+		return array();
 	}
 
 	/**
@@ -420,9 +454,10 @@ class ECL_Actions {
 		if ( ! $f || ! $item || ! ( ECL_Access::can_edit_item( $item ) || ( (int) $f->user_id === get_current_user_id() && ECL_Access::can_update_item( $item ) ) ) ) {
 			self::deny();
 		}
+		$is_link = ECL_Files::is_link( $f );
 		ECL_Files::delete( $f );
-		ECL_Repo::log( $item->event_id, $item->id, __( 'menghapus file', 'eventchecklist' ) . ' ' . $f->name );
-		ECL_Auth::back( ECL_Frontend::url( array( 'ecl_event' => $item->event_id, 'ecl_module' => $item->module, 'ecl_item' => $item->id ) ), __( 'File dihapus.', 'eventchecklist' ), 'ok' );
+		ECL_Repo::log( $item->event_id, $item->id, ( $is_link ? __( 'menghapus link', 'eventchecklist' ) : __( 'menghapus file', 'eventchecklist' ) ) . ' ' . $f->name );
+		ECL_Auth::back( ECL_Frontend::url( array( 'ecl_event' => $item->event_id, 'ecl_module' => $item->module, 'ecl_item' => $item->id ) ), $is_link ? __( 'Link dihapus.', 'eventchecklist' ) : __( 'File dihapus.', 'eventchecklist' ), 'ok' );
 	}
 
 	/**

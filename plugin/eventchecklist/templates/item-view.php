@@ -64,7 +64,29 @@ $self_url = ECL_Frontend::url( array( 'ecl_event' => $event->id, 'ecl_module' =>
 			<div class="ecl-card__h"><h2><?php echo ecl_icon( 'file' ); // phpcs:ignore ?> <?php esc_html_e( 'File & Lampiran', 'eventchecklist' ); ?> <span class="ecl-muted"><?php echo (int) count( $files ); ?></span></h2></div>
 			<?php if ( $files ) : ?>
 				<div class="ecl-files">
-					<?php foreach ( $files as $f ) : ?>
+					<?php
+					foreach ( $files as $f ) :
+						if ( ECL_Files::is_link( $f ) ) :
+							$pv = ECL_Files::provider( $f->url );
+							?>
+						<div class="ecl-file ecl-file--link">
+							<a class="ecl-file__thumb ecl-file__thumb--link" href="<?php echo esc_url( $f->url ); ?>" target="_blank" rel="noopener noreferrer" style="--pc:<?php echo esc_attr( $pv['color'] ); ?>" title="<?php echo esc_attr( $pv['label'] ); ?>"><span><?php echo esc_html( $pv['short'] ); ?></span></a>
+							<div class="ecl-file__b">
+								<a href="<?php echo esc_url( $f->url ); ?>" class="ecl-file__n" target="_blank" rel="noopener noreferrer" title="<?php echo esc_attr( $f->url ); ?>"><?php echo esc_html( $f->name ); ?> <?php echo ecl_icon( 'link' ); // phpcs:ignore ?></a>
+								<small><?php echo isset( $labels[ $f->label ] ) ? ecl_badge( $labels[ $f->label ], 'final' === $f->label ? '#16a34a' : '#64748b' ) . ' ' : ''; // phpcs:ignore ?><?php echo esc_html( $pv['label'] . ' · ' . ecl_user_name( $f->user_id ) . ' · ' . mysql2date( 'j M H:i', $f->created_at ) ); ?></small>
+							</div>
+							<?php if ( $can_edit || ( (int) $f->user_id === get_current_user_id() && $can_upd ) ) : ?>
+								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-ecl-confirm>
+									<input type="hidden" name="action" value="ecl_delete_file"><input type="hidden" name="file_id" value="<?php echo (int) $f->id; ?>">
+									<?php wp_nonce_field( 'ecl_delete_file', '_ecl_nonce' ); ?>
+									<button class="ecl-iconbtn" type="submit" title="<?php esc_attr_e( 'Hapus link', 'eventchecklist' ); ?>"><?php echo ecl_icon( 'trash' ); // phpcs:ignore ?></button>
+								</form>
+							<?php endif; ?>
+						</div>
+							<?php
+							continue;
+						endif;
+						?>
 						<div class="ecl-file">
 							<a class="ecl-file__thumb" href="<?php echo esc_url( ECL_Files::url( $f, ECL_Files::is_image( $f ) ) ); ?>" <?php echo ECL_Files::is_image( $f ) ? 'target="_blank" rel="noopener"' : ''; ?>>
 								<?php if ( ECL_Files::is_image( $f ) ) : ?>
@@ -88,18 +110,29 @@ $self_url = ECL_Frontend::url( array( 'ecl_event' => $event->id, 'ecl_module' =>
 					<?php endforeach; ?>
 				</div>
 			<?php else : ?>
-				<p class="ecl-muted"><?php esc_html_e( 'Belum ada file.', 'eventchecklist' ); ?></p>
+				<p class="ecl-muted"><?php esc_html_e( 'Belum ada file atau link.', 'eventchecklist' ); ?></p>
 			<?php endif; ?>
 
 			<?php if ( $can_upd ) : ?>
 				<form class="ecl-upload" method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 					<input type="hidden" name="action" value="ecl_upload"><input type="hidden" name="item_id" value="<?php echo (int) $item->id; ?>">
 					<?php wp_nonce_field( 'ecl_upload', '_ecl_nonce' ); ?>
-					<div class="ecl-drop ecl-drop--sm" data-ecl-dropzone>
-						<?php echo ecl_icon( 'upload' ); // phpcs:ignore ?>
-						<p><strong><?php esc_html_e( 'Upload file', 'eventchecklist' ); ?></strong> — <?php esc_html_e( 'tarik ke sini atau klik', 'eventchecklist' ); ?> <small>(<?php echo esc_html( size_format( ECL_Files::max_size() ) ); ?>)</small></p>
-						<input type="file" name="ecl_files[]" multiple required aria-label="<?php esc_attr_e( 'Pilih file', 'eventchecklist' ); ?>">
-						<ul class="ecl-drop__list" data-ecl-filelist></ul>
+					<div class="ecl-srcsw" role="radiogroup" aria-label="<?php esc_attr_e( 'Sumber lampiran', 'eventchecklist' ); ?>" data-ecl-srcsw>
+						<label><input type="radio" name="ecl_src" value="file" checked> <?php echo ecl_icon( 'upload' ); // phpcs:ignore ?> <?php esc_html_e( 'Upload file', 'eventchecklist' ); ?></label>
+						<label><input type="radio" name="ecl_src" value="link"> <?php echo ecl_icon( 'link' ); // phpcs:ignore ?> <?php esc_html_e( 'Tempel link', 'eventchecklist' ); ?></label>
+					</div>
+					<div class="ecl-src" data-ecl-src="file">
+						<div class="ecl-drop ecl-drop--sm" data-ecl-dropzone>
+							<?php echo ecl_icon( 'upload' ); // phpcs:ignore ?>
+							<p><strong><?php esc_html_e( 'Upload file', 'eventchecklist' ); ?></strong> — <?php esc_html_e( 'tarik ke sini atau klik', 'eventchecklist' ); ?> <small>(<?php echo esc_html( size_format( ECL_Files::max_size() ) ); ?>)</small></p>
+							<input type="file" name="ecl_files[]" multiple aria-label="<?php esc_attr_e( 'Pilih file', 'eventchecklist' ); ?>">
+							<ul class="ecl-drop__list" data-ecl-filelist></ul>
+						</div>
+					</div>
+					<div class="ecl-src ecl-linkin" data-ecl-src="link">
+						<div class="ecl-field"><label for="lnk-url"><?php esc_html_e( 'Alamat link', 'eventchecklist' ); ?></label><input type="text" id="lnk-url" autocomplete="url" spellcheck="false" name="link_url" inputmode="url" placeholder="https://drive.google.com/…" maxlength="2000"></div>
+						<div class="ecl-field"><label for="lnk-name"><?php esc_html_e( 'Nama (opsional)', 'eventchecklist' ); ?></label><input type="text" id="lnk-name" name="link_name" maxlength="200" placeholder="<?php esc_attr_e( 'Poster utama v3', 'eventchecklist' ); ?>"></div>
+						<p class="ecl-help"><?php esc_html_e( 'Cocok untuk file besar atau yang dikerjakan di Google Drive, Canva, Figma, Dropbox, OneDrive, WeTransfer, dan lainnya. Atur izin berbagi link hanya untuk anggota tim, bukan "siapa saja yang memiliki link", bila isinya rahasia.', 'eventchecklist' ); ?></p>
 					</div>
 					<div class="ecl-upload__row">
 						<?php if ( 'design' === $module ) : ?>
@@ -109,9 +142,9 @@ $self_url = ECL_Frontend::url( array( 'ecl_event' => $event->id, 'ecl_module' =>
 								<option value="reference"><?php esc_html_e( 'Referensi / aset', 'eventchecklist' ); ?></option>
 							</select>
 						<?php endif; ?>
-						<button class="ecl-btn ecl-btn--primary" type="submit"><?php esc_html_e( 'Unggah', 'eventchecklist' ); ?></button>
+						<button class="ecl-btn ecl-btn--primary" type="submit" data-ecl-src-btn data-file="<?php esc_attr_e( 'Unggah', 'eventchecklist' ); ?>" data-link="<?php esc_attr_e( 'Simpan link', 'eventchecklist' ); ?>"><?php esc_html_e( 'Unggah', 'eventchecklist' ); ?></button>
 					</div>
-					<p class="ecl-pdp__mini"><?php esc_html_e( 'File disimpan privat dan hanya dapat diunduh anggota tim yang berwenang. Hindari mengunggah KTP/NIK atau data pribadi yang tidak diperlukan.', 'eventchecklist' ); ?></p>
+					<p class="ecl-pdp__mini"><?php esc_html_e( 'File yang diunggah disimpan privat dan hanya dapat diunduh anggota tim yang berwenang; link hanya terlihat oleh anggota tim, tetapi isinya tetap diatur oleh layanan tujuan. Hindari membagikan KTP/NIK atau data pribadi yang tidak diperlukan.', 'eventchecklist' ); ?></p>
 				</form>
 			<?php endif; ?>
 		</section>
