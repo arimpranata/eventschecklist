@@ -50,8 +50,29 @@ class ECL_Modules {
 			'admin'         => __( 'Admin Event', 'eventchecklist' ),
 			'division_lead' => __( 'Ketua Divisi', 'eventchecklist' ),
 			'team'          => __( 'Team', 'eventchecklist' ),
+			'team_design'    => __( 'Team · Desain', 'eventchecklist' ),
+			'team_marketing' => __( 'Team · Marketing', 'eventchecklist' ),
+			'team_finance'   => __( 'Team · Akunting', 'eventchecklist' ),
+			'team_sponsor'   => __( 'Team · Sponsorship', 'eventchecklist' ),
+			'team_admin'     => __( 'Team · Administrasi', 'eventchecklist' ),
 			'vendor'        => __( 'Vendor', 'eventchecklist' ),
 			'viewer'        => __( 'Viewer', 'eventchecklist' ),
+		);
+	}
+
+	/**
+	 * Team positions (jabatan khusus): role key => short label.
+	 * Each position works like "Team" but has its own row in Akses Menu.
+	 *
+	 * @return array
+	 */
+	public static function team_positions() {
+		return array(
+			'team_design'    => __( 'Desain', 'eventchecklist' ),
+			'team_marketing' => __( 'Marketing', 'eventchecklist' ),
+			'team_finance'   => __( 'Akunting', 'eventchecklist' ),
+			'team_sponsor'   => __( 'Sponsorship', 'eventchecklist' ),
+			'team_admin'     => __( 'Administrasi', 'eventchecklist' ),
 		);
 	}
 

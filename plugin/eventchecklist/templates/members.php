@@ -22,6 +22,11 @@ $role_desc = array(
 	'admin'         => __( 'Sama seperti Ketua: kelola anggota, data, dan persetujuan.', 'eventchecklist' ),
 	'division_lead' => __( 'Kelola item divisinya, setujui desain, lihat laporan divisi.', 'eventchecklist' ),
 	'team'          => __( 'Tambah & kerjakan item; edit item miliknya / divisinya.', 'eventchecklist' ),
+	'team_design'    => __( 'Team bagian Desain: menu bawaan Timeline, Desain, Files, Vendor.', 'eventchecklist' ),
+	'team_marketing' => __( 'Team bagian Marketing: menu bawaan Timeline, Desain, Sponsor, Vendor.', 'eventchecklist' ),
+	'team_finance'   => __( 'Team bagian Akunting: menu bawaan Timeline, RAB, Vendor, Sponsor, Surat.', 'eventchecklist' ),
+	'team_sponsor'   => __( 'Team bagian Sponsorship: menu bawaan Timeline, Proposal Sponsor, Surat, Desain.', 'eventchecklist' ),
+	'team_admin'     => __( 'Team bagian Administrasi: menu bawaan Timeline, Surat, Files, Vendor.', 'eventchecklist' ),
 	'vendor'        => __( 'Hanya item yang terhubung ke vendornya + timeline; update status & upload file.', 'eventchecklist' ),
 	'viewer'        => __( 'Hanya melihat (tanpa RAB, sponsor, vendor).', 'eventchecklist' ),
 );

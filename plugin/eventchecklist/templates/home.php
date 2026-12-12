@@ -14,6 +14,7 @@ $roles    = ECL_Modules::event_roles();
 $hour     = (int) current_time( 'G' );
 $open     = ECL_Join::open_events( $user->ID );
 $my_reqs  = ECL_Join::requests( array( 'user_id' => $user->ID, 'status' => 'pending' ) );
+$is_super = current_user_can( 'ecl_manage_all' );
 $greet    = $hour < 11 ? __( 'Selamat pagi', 'eventchecklist' ) : ( $hour < 15 ? __( 'Selamat siang', 'eventchecklist' ) : ( $hour < 19 ? __( 'Selamat sore', 'eventchecklist' ) : __( 'Selamat malam', 'eventchecklist' ) ) );
 ?>
 <header class="ecl-head">
@@ -27,7 +28,7 @@ $greet    = $hour < 11 ? __( 'Selamat pagi', 'eventchecklist' ) : ( $hour < 15 ?
 	<?php endif; ?>
 </header>
 
-<div class="ecl-grid ecl-grid--home">
+<div class="ecl-grid ecl-grid--home<?php echo $is_super ? ' ecl-grid--home-wide' : ''; ?>">
 	<section class="ecl-card ecl-span-2">
 		<div class="ecl-card__h"><h2><?php esc_html_e( 'Event Saya', 'eventchecklist' ); ?></h2><span class="ecl-muted"><?php echo (int) count( $events ); ?> event</span></div>
 		<?php if ( ! $events ) : ?>
@@ -63,12 +64,14 @@ $greet    = $hour < 11 ? __( 'Selamat pagi', 'eventchecklist' ) : ( $hour < 15 ?
 		<?php endif; ?>
 	</section>
 
+	<?php if ( ! $is_super ) : // The Administrator follows events, not personal tasks. ?>
 	<section class="ecl-card">
 		<div class="ecl-card__h"><h2><?php esc_html_e( 'Tugas Saya', 'eventchecklist' ); ?></h2></div>
 		<?php ecl_template( 'part-my-tasks', array( 'limit' => 12 ) ); ?>
 	</section>
+	<?php endif; ?>
 
-	<?php if ( $open || $my_reqs ) : ?>
+	<?php if ( ! $is_super && ( $open || $my_reqs ) ) : ?>
 	<section class="ecl-card ecl-join-card" id="join">
 		<div class="ecl-card__h"><h2><?php esc_html_e( 'Gabung ke event', 'eventchecklist' ); ?></h2></div>
 		<?php if ( $my_reqs ) : ?>

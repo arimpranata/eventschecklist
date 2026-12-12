@@ -89,6 +89,7 @@
 .ecl-grid { display: grid; gap: 18px; }
 .ecl-grid > .ecl-card, .ecl-stack > .ecl-card { margin-bottom: 0; }
 .ecl-grid--home { grid-template-columns: 2fr 1fr; align-items: start; }
+.ecl-grid--home-wide { grid-template-columns: 1fr; }
 .ecl-grid--2 { grid-template-columns: 1fr 1fr; align-items: start; margin-bottom: 18px; }
 .ecl-grid--detail { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
 .ecl-stack { display: flex; flex-direction: column; gap: 18px; }

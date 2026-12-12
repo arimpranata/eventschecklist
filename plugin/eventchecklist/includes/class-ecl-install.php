@@ -70,7 +70,7 @@ class ECL_Install {
 	 */
 	public static function sync_global_roles() {
 		global $wpdb;
-		$rows = $wpdb->get_results( 'SELECT user_id, role FROM ' . self::table( 'members' ) . " WHERE user_id > 0 AND role IN ('chair','admin','division_lead','team')" ); // phpcs:ignore WordPress.DB
+		$rows = $wpdb->get_results( 'SELECT user_id, role FROM ' . self::table( 'members' ) . " WHERE user_id > 0 AND ( role IN ('chair','admin','division_lead','team') OR role LIKE 'team%' )" ); // phpcs:ignore WordPress.DB
 		foreach ( $rows as $r ) {
 			ECL_Join::ensure_global_role( (int) $r->user_id, $r->role );
 		}

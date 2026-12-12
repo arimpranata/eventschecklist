@@ -912,8 +912,9 @@ class ECL_Admin {
 	 * Menu access matrix page.
 	 */
 	public static function menus_page() {
-		$roles  = ECL_Modules::event_roles();
-		$menus  = ECL_Access::menus();
+		$roles     = ECL_Modules::event_roles();
+		$positions = ECL_Modules::team_positions();
+		$menus     = ECL_Access::menus();
 		$mx     = ECL_Access::menu_matrix();
 		$saved  = isset( $_GET['updated'] ) ? sanitize_key( $_GET['updated'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		$groups = array(
@@ -923,7 +924,7 @@ class ECL_Admin {
 		);
 		?>
 		<div class="wrap ecla">
-			<?php self::header( __( 'Akses Menu per Peran', 'eventchecklist' ), __( 'Tentukan menu dashboard event yang boleh dibuka tiap peran. Menu yang tidak dicentang disembunyikan dan diblokir, termasuk bila alamatnya dibuka langsung.', 'eventchecklist' ) ); ?>
+			<?php self::header( __( 'Akses Menu per Peran', 'eventchecklist' ), __( 'Tentukan menu dashboard event yang boleh dibuka tiap peran dan tiap jabatan Team (Desain, Marketing, Akunting, Sponsorship, Administrasi). Menu yang tidak dicentang disembunyikan dan diblokir, termasuk bila alamatnya dibuka langsung.', 'eventchecklist' ) ); ?>
 			<?php if ( 'menus' === $saved ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Akses menu disimpan.', 'eventchecklist' ); ?></p></div>
 			<?php elseif ( 'reset' === $saved ) : ?>
@@ -939,7 +940,7 @@ class ECL_Admin {
 							<th scope="col"><?php esc_html_e( 'Menu', 'eventchecklist' ); ?></th>
 							<th scope="col" class="c"><?php esc_html_e( 'Administrator', 'eventchecklist' ); ?></th>
 							<?php foreach ( $roles as $rk => $rl ) : ?>
-								<th scope="col" class="c"><?php echo esc_html( $rl ); ?></th>
+								<th scope="col" class="c<?php echo isset( $positions[ $rk ] ) ? ' ecla-matrix__pos' : ''; ?>"><?php if ( isset( $positions[ $rk ] ) ) : ?><small><?php esc_html_e( 'Team', 'eventchecklist' ); ?></small><?php echo esc_html( $positions[ $rk ] ); ?><?php else : ?><?php echo esc_html( $rl ); ?><?php endif; ?></th>
 							<?php endforeach; ?>
 						</tr></thead>
 						<tbody>

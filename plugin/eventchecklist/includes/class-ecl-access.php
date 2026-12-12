@@ -4,6 +4,8 @@
  *
  * Global roles : Administrator > Admin Event > Team Event > User Biasa.
  * Event roles  : chair (Ketua Event), admin, division_lead (Ketua Divisi), team, vendor, viewer.
+ *                Team positions (team_design, team_marketing, team_finance, team_sponsor,
+ *                team_admin) have the same rights as team, with their own menu access.
  *
  * @package EventChecklist
  */
@@ -31,6 +33,11 @@ class ECL_Access {
 		'admin'         => 80,
 		'division_lead' => 60,
 		'team'          => 40,
+		'team_design'    => 40,
+		'team_marketing' => 40,
+		'team_finance'   => 40,
+		'team_sponsor'   => 40,
+		'team_admin'     => 40,
 		'vendor'        => 20,
 		'viewer'        => 10,
 	);
@@ -39,6 +46,42 @@ class ECL_Access {
 	 * Modules a vendor can ever see (their items are scoped to their vendor record).
 	 */
 	const VENDOR_MODULES = array( 'timeline', 'design', 'file', 'vendor' );
+
+	/**
+	 * Default menus of each team position, on top of TEAM_COMMON.
+	 */
+	const POSITION_MENUS = array(
+		'team_design'    => array( 'design', 'vendor' ),
+		'team_marketing' => array( 'design', 'sponsor', 'vendor' ),
+		'team_finance'   => array( 'budget', 'vendor', 'sponsor', 'letter' ),
+		'team_sponsor'   => array( 'sponsor', 'letter', 'design' ),
+		'team_admin'     => array( 'letter', 'vendor' ),
+	);
+
+	/**
+	 * Menus every team position opens by default.
+	 */
+	const TEAM_COMMON = array( 'overview', 'timeline', 'file', 'division', 'team_core', 'team_support', 'report', 'members' );
+
+	/**
+	 * Base role for rights: team positions count as "team".
+	 *
+	 * @param string|null $role Event role.
+	 * @return string|null
+	 */
+	public static function base( $role ) {
+		return is_string( $role ) && 0 === strpos( $role, 'team_' ) ? 'team' : $role;
+	}
+
+	/**
+	 * Is the role Team or one of its positions?
+	 *
+	 * @param string|null $role Event role.
+	 * @return bool
+	 */
+	public static function is_team( $role ) {
+		return 'team' === self::base( $role );
+	}
 
 	/**
 	 * Menu matrix cache.
@@ -91,6 +134,9 @@ class ECL_Access {
 	public static function menu_default( $role, $menu ) {
 		if ( self::menu_locked( $role, $menu ) ) {
 			return false;
+		}
+		if ( isset( self::POSITION_MENUS[ $role ] ) ) {
+			return in_array( $menu, self::TEAM_COMMON, true ) || in_array( $menu, self::POSITION_MENUS[ $role ], true );
 		}
 		$m = ECL_Modules::get( $menu );
 		if ( $m && ! empty( $m['restricted'] ) && 'vendor' !== $role ) {
@@ -358,7 +404,7 @@ class ECL_Access {
 		if ( 'division_lead' === $c->role ) {
 			return $own || ( $c->division_id && (int) $item->division_id === $c->division_id );
 		}
-		if ( 'team' === $c->role ) {
+		if ( self::is_team( $c->role ) ) {
 			return $own || ( $c->division_id && (int) $item->division_id === $c->division_id && in_array( $item->module, array( 'timeline', 'design', 'file', 'letter' ), true ) );
 		}
 		return false;
@@ -429,7 +475,7 @@ class ECL_Access {
 		if ( self::can_manage_event( $event_id ) ) {
 			return true;
 		}
-		if ( 'division' === $scope && in_array( $c->role, array( 'division_lead', 'team' ), true ) ) {
+		if ( 'division' === $scope && in_array( self::base( $c->role ), array( 'division_lead', 'team' ), true ) ) {
 			return $c->division_id && (int) $division_id === $c->division_id;
 		}
 		return false;

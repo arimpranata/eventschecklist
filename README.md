@@ -63,12 +63,14 @@ Setiap pengguna hanya bisa membuka event tempat ia menjadi anggota (Administrato
 
 - **Event Check List → Pengguna & Peran**: setiap pengguna menampilkan event dan perannya. Klik **Tambah ke event** untuk langsung memasukkan pengguna baru ke event, memilih peran dan divisi (pengguna mendapat email). Tab **Belum di event** dan angka di menu menandai pendaftar baru yang belum ditempatkan. Tombol × mengeluarkan dari event.
 - **Event Check List → Akses Menu**: centang menu dashboard event (Ringkasan, tiap modul, Laporan, Anggota & Akses) yang boleh dibuka tiap peran. Menu yang tidak dicentang disembunyikan dan diblokir walau alamatnya dibuka langsung. Bila Ringkasan ditutup, anggota diarahkan ke menu pertama yang dibuka. Vendor tetap terbatas pada Timeline, Desain, Files, dan data vendornya. Tombol *Kembalikan bawaan* tersedia.
+- **Jabatan Team**: selain *Team* biasa ada *Team · Desain*, *Team · Marketing*, *Team · Akunting*, *Team · Sponsorship*, dan *Team · Administrasi*. Haknya sama dengan Team, tetapi tiap jabatan punya kolom sendiri di **Akses Menu** (bawaan: Desain → Daftar Desain & Vendor; Marketing → Desain, Sponsor, Vendor; Akunting → RAB, Vendor, Sponsor, Surat; Sponsorship → Proposal Sponsor, Surat, Desain; Administrasi → Surat & Vendor; plus Ringkasan, Timeline, Files, Divisi, Team, Laporan, Anggota).
 - **Event Check List → Riwayat & Log**: semua masuk, gagal masuk, keluar, halaman yang dibuka, akses yang ditolak, unduhan/buka link, setiap aksi form (beserta hasilnya), dan ubah cepat (drag status/jadwal). Filter per pengguna, event, jenis, tanggal; ekspor CSV. Pengguna melihat riwayat masuk akunnya sendiri di Profil.
 
 | | |
 |---|---|
 | ![Tambah ke event](docs/screenshots/14-admin-tambah-ke-event.png) | ![Akses menu per peran](docs/screenshots/15-akses-menu-per-peran.png) |
 | ![Riwayat akses](docs/screenshots/16-riwayat-akses.png) | ![Popup data pribadi](docs/screenshots/17-popup-data-pribadi.png) |
+| ![Akses menu per jabatan Team](docs/screenshots/19-akses-menu-jabatan.png) | ![Dashboard Administrator](docs/screenshots/18-dashboard-administrator.png) |
 
 ## Instalasi
 

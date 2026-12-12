@@ -235,3 +235,5 @@
 .ecla-logs td { vertical-align: top; font-size: 13px; }
 .ecla-logdetail { max-width: 420px; overflow-wrap: anywhere; }
 .ecla-logs td:first-child small { display: block; color: var(--a-muted); }
+.ecla-matrix th.ecla-matrix__pos { background: #f5f3ff; color: #4b2bbf; }
+.ecla-matrix th.ecla-matrix__pos small { display: block; font-size: 10px; font-weight: 600; opacity: .7; text-transform: uppercase; letter-spacing: .05em; }

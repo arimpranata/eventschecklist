@@ -42,7 +42,7 @@ if ( current_user_can( 'ecl_manage_all' ) ) {
 			<?php echo ecl_logo( 'white', 44 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		</a>
 
-		<?php if ( $events ) : ?>
+		<?php if ( $events && $event ) : // On the dashboard the event cards are the switcher. ?>
 		<label class="ecl-switch">
 			<span class="screen-reader-text"><?php esc_html_e( 'Pilih event', 'eventchecklist' ); ?></span>
 			<select data-ecl-nav>

@@ -70,7 +70,7 @@ class ECL_Join {
 	 */
 	public static function request_roles() {
 		$r = ECL_Modules::event_roles();
-		return array_intersect_key( $r, array_flip( array( 'team', 'vendor', 'viewer' ) ) );
+		return array_intersect_key( $r, array_flip( array_merge( array( 'team' ), array_keys( ECL_Modules::team_positions() ), array( 'vendor', 'viewer' ) ) ) );
 	}
 
 	/**
@@ -168,7 +168,7 @@ class ECL_Join {
 	 * @param string $role Event role.
 	 */
 	public static function ensure_global_role( $uid, $role ) {
-		if ( $uid && in_array( $role, array( 'chair', 'admin', 'division_lead', 'team' ), true ) && ! user_can( $uid, 'ecl_team_level' ) ) {
+		if ( $uid && in_array( ECL_Access::base( $role ), array( 'chair', 'admin', 'division_lead', 'team' ), true ) && ! user_can( $uid, 'ecl_team_level' ) ) {
 			$user = get_userdata( $uid );
 			if ( $user && ( in_array( 'ecl_user', $user->roles, true ) || in_array( 'subscriber', $user->roles, true ) ) ) {
 				$user->set_role( 'ecl_event_team' );
