@@ -11,6 +11,7 @@ defined( 'ABSPATH' ) || exit;
 $redirect = isset( $_GET['redirect_to'] ) ? esc_url_raw( wp_unslash( $_GET['redirect_to'] ) ) : ECL_Frontend::url(); // phpcs:ignore WordPress.Security.NonceVerification
 ?>
 <div class="ecl ecl-auth">
+	<div class="ecl-auth__wrap">
 	<div class="ecl-auth__card">
 		<a class="ecl-brand ecl-brand--dark" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo ecl_logo( 'light', 48 ); // phpcs:ignore ?></a>
 		<h1><?php esc_html_e( 'Masuk ke akun Anda', 'eventchecklist' ); ?></h1>
@@ -45,5 +46,7 @@ $redirect = isset( $_GET['redirect_to'] ) ? esc_url_raw( wp_unslash( $_GET['redi
 		<?php if ( ecl_opt( 'allow_register', 1 ) ) : ?>
 			<p class="ecl-auth__alt"><?php esc_html_e( 'Belum punya akun?', 'eventchecklist' ); ?> <a href="<?php echo esc_url( ECL_Auth::page_url( 'register' ) ); ?>"><?php esc_html_e( 'Daftar gratis', 'eventchecklist' ); ?></a></p>
 		<?php endif; ?>
+	</div>
+	<?php ecl_template( 'auth-aside', array( 'mode' => 'login' ) ); ?>
 	</div>
 </div>

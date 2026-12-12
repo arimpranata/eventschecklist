@@ -143,7 +143,7 @@ class ECL_Notify {
 		$by    = array();
 		foreach ( $rows as $r ) {
 			$r->meta = array();
-			if ( ECL_Modules::is_done( $r ) || ! ECL_Modules::counts_progress( $r->module ) ) {
+			if ( ECL_Modules::is_done( $r ) || ! ECL_Modules::counts_progress( $r->module ) || ECL_Demo::is_demo( $r->event_id ) ) {
 				continue;
 			}
 			$by[ (int) $r->assignee_id ][] = $r;

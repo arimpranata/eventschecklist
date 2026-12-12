@@ -48,6 +48,9 @@ class ECL_Privacy {
 	 */
 	public static function policy_url() {
 		$u = get_privacy_policy_url();
+		if ( ! $u && ECL_Policy::page_id() ) {
+			$u = get_permalink( ECL_Policy::page_id() );
+		}
 		return $u ? $u : home_url( '/' );
 	}
 
@@ -179,6 +182,7 @@ class ECL_Privacy {
 			<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>
 			<span><?php echo esc_html( $line ); ?></span>
 			<button type="button" class="ecl-pdpline__btn" popovertarget="<?php echo esc_attr( $id ); ?>" aria-haspopup="dialog"><?php esc_html_e( 'Info data pribadi', 'eventchecklist' ); ?></button>
+			<a class="ecl-pdpline__a" href="<?php echo esc_url( self::policy_url() ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Kebijakan Privasi', 'eventchecklist' ); ?></a>
 		</p>
 		<div class="ecl-pdpop" id="<?php echo esc_attr( $id ); ?>" popover role="dialog" aria-labelledby="<?php echo esc_attr( $id ); ?>-t">
 			<div class="ecl-pdpop__h">
@@ -203,7 +207,7 @@ class ECL_Privacy {
 		$c = '<h2>Event Checklist Pro</h2>'
 			. '<p><strong>Data yang dikumpulkan:</strong> nama, email, kata sandi terenkripsi; ID akun Google bila Anda memilih masuk dengan Google; peran & divisi dalam event; data kerja (tugas, komentar, file unggahan); nama, jabatan, dan nomor telepon anggota panitia/vendor yang diinput oleh pengurus event; catatan persetujuan (waktu, versi teks, hash IP).</p>'
 			. '<p><strong>Dasar & tujuan:</strong> pelaksanaan perjanjian layanan (UU 27/2022 Pasal 20 ayat 2 huruf b) untuk mengelola kepanitiaan event. Tidak ada pelacakan iklan, Pixel, atau Google Fonts eksternal.</p>'
-			. '<p><strong>Pihak penerima:</strong> anggota tim event sesuai hak akses; penyedia hosting/email. Login sosial melibatkan Google LLC dan Meta Platforms Inc. (transfer data lintas negara, Pasal 56).</p>'
+			. '<p><strong>Pihak penerima:</strong> anggota tim event sesuai hak akses; penyedia hosting/email. Login dengan Google melibatkan Google LLC (transfer data lintas negara, Pasal 56). Kebijakan lengkap dibuat otomatis di halaman Kebijakan Privasi.</p>'
 			. '<p><strong>Retensi:</strong> data akun selama akun aktif; data event hingga ' . (int) ecl_opt( 'retention_months', 12 ) . ' bulan setelah event selesai; log persetujuan disimpan sebagai bukti sesuai Pasal 24; riwayat akses (waktu masuk/keluar, halaman yang dibuka, aksi, ' . ( ecl_opt( 'log_full_ip', 1 ) ? 'alamat IP' : 'alamat IP yang disamarkan' ) . ', dan jenis perangkat) disimpan ' . (int) ecl_opt( 'log_retention_days', 180 ) . ' hari untuk keamanan sistem dan akun (kepentingan yang sah, Pasal 20 ayat 2 huruf f) lalu dihapus otomatis.</p>'
 			. '<p><strong>Keamanan:</strong> file event disimpan di direktori privat dan hanya dapat diunduh oleh anggota berwenang; email notifikasi tidak memuat data keuangan atau data spesifik.</p>'
 			. '<p><strong>Hak subjek data:</strong> akses, perbaikan, salinan, penghapusan, penarikan persetujuan, dan keberatan melalui halaman Profil atau kontak pengendali. Permintaan ditanggapi maksimal 3 × 24 jam. Kebocoran data diberitahukan paling lambat 3 × 24 jam (Pasal 46).</p>';

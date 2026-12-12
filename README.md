@@ -72,6 +72,21 @@ Setiap pengguna hanya bisa membuka event tempat ia menjadi anggota (Administrato
 | ![Riwayat akses](docs/screenshots/16-riwayat-akses.png) | ![Popup data pribadi](docs/screenshots/17-popup-data-pribadi.png) |
 | ![Akses menu per jabatan Team](docs/screenshots/19-akses-menu-jabatan.png) | ![Dashboard Administrator](docs/screenshots/18-dashboard-administrator.png) |
 
+## Demo publik
+
+Dua event contoh, **Bali Authentic Gastronomy 2026** (selesai, 97%) dan **Sanur Village Festival 2027** (persiapan, 35%), bisa dibuka pengunjung tanpa akun dalam mode **hanya-baca**. Halaman depan tema menampilkan keduanya sebagai studi kasus dengan tombol *Buka dashboard demo* dan *Lihat laporan*.
+
+- Buat dari **wp-admin → Event Checklist → Pengaturan → Demo publik → Buat event demo**. Tombol yang sama membuat ulang data; *Hapus event demo* menghapus keduanya.
+- Hanya event yang dibuat dari tombol ini yang bisa menjadi demo, jadi event sungguhan tidak pernah terbuka untuk umum.
+- Pengunjung demo melihat semua modul dan laporan kecuali *Anggota & Akses*. Tidak ada tombol tambah/ubah, dan semua aksi tulis ditolak di server.
+- Nama panitia, angka anggaran, sponsor, dan dokumen adalah **data contoh fiktif** (tanpa nomor telepon/email). Tanggal dan lokasi bisa diubah admin.
+- Matikan *Tampilkan demo* untuk menyembunyikan demo tanpa menghapus datanya.
+
+| | |
+|---|---|
+| ![Studi kasus di halaman depan](docs/screenshots/20-landing-demo.png) | ![Dashboard demo](docs/screenshots/21-demo-dashboard.png) |
+| ![Kartu Demo publik di Pengaturan](docs/screenshots/24-admin-demo.png) | ![Halaman masuk dengan demo](docs/screenshots/23-login.png) |
+
 ## Instalasi
 
 1. Jalankan `./build.sh` atau zip folder `plugin/eventchecklist` dan `theme/eventchecklist-theme`.
@@ -124,6 +139,7 @@ Repositori publik tidak butuh token. Bila repositori dibuat privat, isi *Token G
 | `[ecl_register]` | Form daftar dengan pemberitahuan & persetujuan UU PDP |
 | `[ecl_my_tasks]` | Daftar tugas pengguna yang sedang login |
 | `[ecl_privacy_notice context="..."]` | Snippet pemberitahuan pemrosesan data |
+| `[ecl_privacy_policy]` | Kebijakan Privasi lengkap (13 bagian), terisi otomatis dari Pengaturan |
 
 Template bisa ditimpa dari tema: salin file dari `plugin/eventchecklist/templates/` ke `tema-anda/eventchecklist/`.
 
@@ -138,6 +154,10 @@ Template bisa ditimpa dari tema: salin file dari `plugin/eventchecklist/template
 - Tidak ada skrip pihak ketiga, Google Fonts, atau Gravatar (avatar memakai inisial).
 - Terhubung ke alat **Ekspor / Hapus Data Pribadi** WordPress; pengguna bisa mengunduh dan meminta penghapusan data dari halaman Profil.
 - Email notifikasi hanya berisi judul tugas dan tautan, tanpa data pribadi lain.
+
+- **Halaman Kebijakan Privasi** dibuat otomatis (`/kebijakan-privasi/`, shortcode `[ecl_privacy_policy]`) dan dipasang sebagai halaman privasi WordPress bila belum ada yang diterbitkan. Isinya 13 bagian: pengendali & prosesor (Pasal 51), data, tujuan & dasar hukum (Pasal 20), penerima, transfer luar negeri (Pasal 56), retensi, cookie, keamanan, hak subjek & tenggat 3×24 jam, anak, insiden (Pasal 46), perubahan, kontak. Nama pengendali, kontak, dan masa simpan diambil dari Pengaturan → Privasi. Tautannya ada di popup data pribadi, halaman masuk/daftar, dan footer tema.
+
+  ![Kebijakan Privasi](docs/screenshots/22-kebijakan-privasi.png)
 
 Ini alat bantu, bukan nasihat hukum. Pemilik situs tetap menjadi Pengendali Data Pribadi.
 

@@ -40,6 +40,7 @@ class ECL_Access {
 		'team_admin'     => 40,
 		'vendor'        => 20,
 		'viewer'        => 10,
+		'demo'          => 5,
 	);
 
 	/**
@@ -188,6 +189,10 @@ class ECL_Access {
 		if ( 'superadmin' === $role ) {
 			return true;
 		}
+		if ( 'demo' === $role ) {
+			// Public demo: every page except the member list, read-only.
+			return 'members' !== $menu;
+		}
 		$mx = self::menu_matrix();
 		return ! empty( $mx[ $role ][ $menu ] );
 	}
@@ -216,8 +221,12 @@ class ECL_Access {
 	 */
 	public static function ctx( $event_id, $user_id = null ) {
 		$user_id = null === $user_id ? get_current_user_id() : (int) $user_id;
-		if ( ! $user_id || ! $event_id ) {
+		if ( ! $event_id ) {
 			return null;
+		}
+		if ( ! $user_id ) {
+			// Visitors may look around the public demo events, read-only.
+			return ECL_Demo::is_public( $event_id ) ? (object) array( 'role' => 'demo', 'division_id' => 0, 'vendor_id' => 0 ) : null;
 		}
 		$key = $event_id . ':' . $user_id;
 		if ( array_key_exists( $key, self::$cache ) ) {
@@ -237,6 +246,9 @@ class ECL_Access {
 				if ( $m && 'chair' === $m->role ) {
 					$ctx->role = 'chair';
 				}
+			}
+			if ( ! $ctx && ECL_Demo::is_public( $event_id ) ) {
+				$ctx = (object) array( 'role' => 'demo', 'division_id' => 0, 'vendor_id' => 0 );
 			}
 		}
 		self::$cache[ $key ] = $ctx;
@@ -472,7 +484,7 @@ class ECL_Access {
 		if ( 'me' === $scope ) {
 			return true;
 		}
-		if ( self::can_manage_event( $event_id ) ) {
+		if ( self::can_manage_event( $event_id ) || 'demo' === $c->role ) {
 			return true;
 		}
 		if ( 'division' === $scope && in_array( self::base( $c->role ), array( 'division_lead', 'team' ), true ) ) {

@@ -239,6 +239,14 @@ function ect_faqs() {
 				__( 'Hanya ketua, admin, dan tim inti event. Vendor hanya melihat item yang terkait dengan vendornya, dan pengamat tidak melihat data keuangan.', 'eventchecklist-theme' ),
 			),
 			array(
+				__( 'Bisakah saya mencoba sebelum mendaftar?', 'eventchecklist-theme' ),
+				__( 'Bisa. Buka dashboard demo di halaman depan untuk menjelajahi event contoh secara hanya-baca: timeline, daftar desain, RAB, sponsor, vendor, dan laporan. Tidak perlu akun.', 'eventchecklist-theme' ),
+			),
+			array(
+				__( 'Bagaimana data pribadi panitia dilindungi?', 'eventchecklist-theme' ),
+				__( 'Data setiap event hanya terlihat oleh anggotanya sesuai peran, file disimpan privat, dan akses tercatat. Setiap formulir memuat pemberitahuan UU PDP, dan pengguna bisa meminta salinan atau penghapusan data dari halaman Profil. Rinciannya ada di Kebijakan Privasi.', 'eventchecklist-theme' ),
+			),
+			array(
 				__( 'Bagaimana cara mendaftar?', 'eventchecklist-theme' ),
 				__( 'Daftar dengan akun Google atau email biasa. Setelah masuk, Anda bisa membuat event, menerima undangan, atau mengajukan permintaan bergabung ke event yang membuka pendaftaran tim.', 'eventchecklist-theme' ),
 			),

@@ -78,7 +78,7 @@ class ECL_Frontend {
 			wp_safe_redirect( self::url() );
 			exit;
 		}
-		if ( 'app' === $p && ! is_user_logged_in() ) {
+		if ( 'app' === $p && ! is_user_logged_in() && ! ECL_Demo::is_public( absint( self::q( 'ecl_event' ) ) ) ) {
 			$req = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 			wp_safe_redirect( add_query_arg( 'redirect_to', rawurlencode( home_url( $req ) ), ECL_Auth::page_url( 'login' ) ) );
 			exit;
@@ -167,7 +167,7 @@ class ECL_Frontend {
 	public static function sc_app() {
 		wp_enqueue_style( 'ecl-app' );
 		wp_enqueue_script( 'ecl-app' );
-		if ( ! is_user_logged_in() ) {
+		if ( ! is_user_logged_in() && ! ECL_Demo::is_public( absint( self::q( 'ecl_event' ) ) ) ) {
 			return self::sc_login();
 		}
 		ob_start();
@@ -191,6 +191,16 @@ class ECL_Frontend {
 			'module' => $module,
 			'flash'  => ECL_Auth::flash(),
 		);
+
+		if ( ! is_user_logged_in() && ( ! $event || in_array( $view, array( 'profile', 'new-event', 'edit', 'members' ), true ) || 'edit' === $do || 'new' === $do ) ) {
+			// Visitors only browse the public demo, read-only.
+			$view = '';
+			$do   = '';
+			if ( ! $event ) {
+				$event_id = 0;
+			}
+			$vars['view'] = '';
+		}
 
 		if ( $event_id && ( ! $event || ! ECL_Access::can_view_event( $event_id ) ) ) {
 			$vars['event']    = null;
@@ -306,6 +316,9 @@ class ECL_Frontend {
 	 * @return array
 	 */
 	public static function my_tasks( $limit = 50 ) {
+		if ( ! get_current_user_id() ) {
+			return array();
+		}
 		$events = ECL_Repo::events_for_user( get_current_user_id() );
 		if ( ! $events ) {
 			return array();

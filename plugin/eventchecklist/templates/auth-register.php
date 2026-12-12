@@ -14,6 +14,7 @@ $open      = $invite ? array() : ECL_Join::open_events();
 $ev_roles  = ECL_Modules::event_roles();
 ?>
 <div class="ecl ecl-auth">
+	<div class="ecl-auth__wrap">
 	<div class="ecl-auth__card">
 		<a class="ecl-brand ecl-brand--dark" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo ecl_logo( 'light', 48 ); // phpcs:ignore ?></a>
 		<h1><?php esc_html_e( 'Buat akun', 'eventchecklist' ); ?></h1>
@@ -66,5 +67,7 @@ $ev_roles  = ECL_Modules::event_roles();
 		</form>
 		<?php endif; ?>
 		<p class="ecl-auth__alt"><?php esc_html_e( 'Sudah punya akun?', 'eventchecklist' ); ?> <a href="<?php echo esc_url( ECL_Auth::page_url( 'login' ) ); ?>"><?php echo $inv_event ? esc_html__( 'Masuk untuk bergabung', 'eventchecklist' ) : esc_html__( 'Masuk', 'eventchecklist' ); ?></a></p>
+	</div>
+	<?php ecl_template( 'auth-aside', array( 'mode' => 'register' ) ); ?>
 	</div>
 </div>

@@ -138,6 +138,7 @@ class ECL_Admin {
 			'controller_contact' => sanitize_text_field( $in['controller_contact'] ?? '' ),
 			'notice_version'     => sanitize_text_field( $in['notice_version'] ?? '2026-12-v2' ),
 			'brand_color'        => sanitize_hex_color( $in['brand_color'] ?? '#6029fc' ) ? sanitize_hex_color( $in['brand_color'] ) : '#6029fc',
+			'demo_public'        => empty( $in['demo_public'] ) ? 0 : 1,
 			'gh_repo'            => preg_match( '#^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$#', trim( (string) ( $in['gh_repo'] ?? '' ) ) ) ? trim( $in['gh_repo'] ) : ECL_Updater::DEFAULT_REPO,
 		);
 		$t               = sanitize_text_field( $in['gh_token'] ?? '' );
@@ -261,6 +262,7 @@ class ECL_Admin {
 			'pdp'     => array( __( 'Privasi (UU PDP)', 'eventchecklist' ), 'dashicons-shield' ),
 			'tampil'  => array( __( 'Tampilan', 'eventchecklist' ), 'dashicons-admin-appearance' ),
 			'update'  => array( __( 'Pembaruan', 'eventchecklist' ), 'dashicons-update' ),
+			'demo'    => array( __( 'Demo Publik', 'eventchecklist' ), 'dashicons-visibility' ),
 			'halaman' => array( __( 'Halaman', 'eventchecklist' ), 'dashicons-admin-page' ),
 		);
 		?>
@@ -528,6 +530,49 @@ class ECL_Admin {
 						?>
 					</section>
 
+					<section class="ecla-card" id="ecla-demo">
+						<header class="ecla-card__h"><h2><?php esc_html_e( 'Demo publik', 'eventchecklist' ); ?></h2><p><?php esc_html_e( 'Dua event contoh yang bisa dibuka pengunjung tanpa akun, hanya-baca, dan ditampilkan di halaman depan tema. Hanya event yang dibuat dari tombol di bawah yang bisa menjadi demo, jadi event sungguhan tidak pernah terbuka untuk umum.', 'eventchecklist' ); ?></p></header>
+						<?php
+						$ecl_msg = isset( $_GET['ecl_msg'] ) ? sanitize_key( $_GET['ecl_msg'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+						if ( 'demo-created' === $ecl_msg ) :
+							?>
+							<div class="notice notice-success inline"><p><?php esc_html_e( 'Event demo dibuat ulang dengan data contoh.', 'eventchecklist' ); ?></p></div>
+						<?php elseif ( 'demo-removed' === $ecl_msg ) : ?>
+							<div class="notice notice-success inline"><p><?php esc_html_e( 'Event demo dihapus.', 'eventchecklist' ); ?></p></div>
+						<?php endif; ?>
+						<?php
+						self::row(
+							__( 'Tampilkan demo', 'eventchecklist' ),
+							__( 'Matikan untuk menyembunyikan demo dari pengunjung tanpa menghapus datanya.', 'eventchecklist' ),
+							static function () use ( $get ) {
+								self::toggle( 'ecl_settings[demo_public]', (bool) $get( 'demo_public', 1 ), __( 'Tampilkan demo publik', 'eventchecklist' ) );
+							}
+						);
+						$demo_ids = ECL_Demo::ids();
+						?>
+						<ul class="ecla-pages">
+							<?php
+							foreach ( $demo_ids as $did ) :
+								$de = ECL_Repo::event( $did );
+								if ( ! $de ) {
+									continue;
+								}
+								$du = ECL_Frontend::url( array( 'ecl_event' => $did ) );
+								?>
+								<li><span><?php echo esc_html( $de->title ); ?></span><a href="<?php echo esc_url( $du ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Buka demo ↗', 'eventchecklist' ); ?></a></li>
+							<?php endforeach; ?>
+							<?php if ( ! $demo_ids ) : ?>
+								<li><span><?php esc_html_e( 'Belum ada event demo.', 'eventchecklist' ); ?></span></li>
+							<?php endif; ?>
+						</ul>
+						<p class="ecla-demo-actions">
+							<button class="button button-primary" form="ecl-demo-form" name="do" value="create"<?php echo $demo_ids ? ' data-ecla-confirm="' . esc_attr__( 'Buat ulang event demo? Perubahan pada event demo akan hilang.', 'eventchecklist' ) . '"' : ''; ?>><?php echo $demo_ids ? esc_html__( 'Buat ulang data demo', 'eventchecklist' ) : esc_html__( 'Buat event demo', 'eventchecklist' ); ?></button>
+							<?php if ( $demo_ids ) : ?>
+								<button class="button" form="ecl-demo-form" name="do" value="remove" data-ecla-confirm="<?php esc_attr_e( 'Hapus kedua event demo beserta datanya?', 'eventchecklist' ); ?>"><?php esc_html_e( 'Hapus event demo', 'eventchecklist' ); ?></button>
+							<?php endif; ?>
+						</p>
+					</section>
+
 					<section class="ecla-card" id="ecla-halaman">
 						<header class="ecla-card__h"><h2><?php esc_html_e( 'Halaman aplikasi', 'eventchecklist' ); ?></h2><p><?php esc_html_e( 'Dibuat otomatis saat aktivasi dan ditandai noindex untuk mesin pencari.', 'eventchecklist' ); ?></p></header>
 						<ul class="ecla-pages">
@@ -537,6 +582,8 @@ class ECL_Admin {
 								?>
 								<li><span><?php echo esc_html( $l ); ?></span><a href="<?php echo esc_url( $u ); ?>" target="_blank" rel="noopener"><?php echo esc_html( preg_replace( '#^https?://#', '', $u ) ); ?></a></li>
 							<?php endforeach; ?>
+							<?php $pu = ECL_Privacy::policy_url(); ?>
+							<li><span><?php esc_html_e( 'Kebijakan Privasi', 'eventchecklist' ); ?></span><a href="<?php echo esc_url( $pu ); ?>" target="_blank" rel="noopener"><?php echo esc_html( preg_replace( '#^https?://#', '', $pu ) ); ?></a></li>
 						</ul>
 					</section>
 
@@ -544,6 +591,10 @@ class ECL_Admin {
 						<span><?php esc_html_e( 'Perubahan berlaku segera setelah disimpan.', 'eventchecklist' ); ?></span>
 						<?php submit_button( __( 'Simpan Pengaturan', 'eventchecklist' ), 'primary ecla-save', 'submit', false ); ?>
 					</div>
+				</form>
+				<form id="ecl-demo-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" hidden>
+					<input type="hidden" name="action" value="ecl_demo">
+					<?php wp_nonce_field( 'ecl_demo' ); ?>
 				</form>
 			</div>
 		</div>

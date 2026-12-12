@@ -3,7 +3,7 @@
  * Plugin Name:       Event Checklist Pro
  * Plugin URI:        https://github.com/arimpranata/eventschecklist
  * Description:       Event planner & checklist multi-event dan multi-vendor: timeline, daftar desain, files, divisi, vendor, team inti & pendukung, surat-menyurat, RAB, proposal sponsor, laporan untuk ketua event & ketua divisi, serta login Google/email dan tautan undangan tim.
- * Version:           1.4.0
+ * Version:           1.5.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Event Checklist
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ECL_VERSION', '1.4.0' );
+define( 'ECL_VERSION', '1.5.0' );
 define( 'ECL_FILE', __FILE__ );
 define( 'ECL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ECL_URL', plugin_dir_url( __FILE__ ) );
@@ -37,6 +37,8 @@ require_once ECL_DIR . 'includes/class-ecl-rest.php';
 require_once ECL_DIR . 'includes/class-ecl-reports.php';
 require_once ECL_DIR . 'includes/class-ecl-notify.php';
 require_once ECL_DIR . 'includes/class-ecl-privacy.php';
+require_once ECL_DIR . 'includes/class-ecl-policy.php';
+require_once ECL_DIR . 'includes/class-ecl-demo.php';
 require_once ECL_DIR . 'includes/class-ecl-admin.php';
 require_once ECL_DIR . 'includes/class-ecl-updater.php';
 require_once ECL_DIR . 'includes/class-ecl-frontend.php';
@@ -57,6 +59,8 @@ add_action(
 		ECL_Files::init();
 		ECL_Notify::init();
 		ECL_Privacy::init();
+		ECL_Policy::init();
+		ECL_Demo::init();
 		ECL_Admin::init();
 		ECL_Updater::init();
 		ECL_Frontend::init();

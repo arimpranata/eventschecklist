@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class ECL_Install {
 
-	const DB_VERSION = '1.3.1';
+	const DB_VERSION = '1.5.0';
 
 	/**
 	 * Activation.
@@ -21,6 +21,7 @@ class ECL_Install {
 		self::create_tables();
 		self::add_roles();
 		self::create_pages();
+		ECL_Policy::ensure_page();
 		self::protect_upload_dir();
 		if ( ! wp_next_scheduled( 'ecl_daily_reminders' ) ) {
 			wp_schedule_event( strtotime( 'tomorrow 07:00:00' ), 'daily', 'ecl_daily_reminders' );
@@ -58,7 +59,12 @@ class ECL_Install {
 					$opts['notice_version'] = '2026-12-v2';
 				}
 			}
+			if ( version_compare( (string) get_option( 'ecl_db_version', '0' ), '1.5.0', '<' ) && ! isset( $opts['demo_public'] ) ) {
+				$opts['demo_public'] = 1;
+			}
 			update_option( 'ecl_settings', $opts );
+			// Pages need rewrite rules, which exist only from "init".
+			add_action( 'init', array( 'ECL_Policy', 'ensure_page' ), 20 );
 			self::sync_global_roles();
 			update_option( 'ecl_db_version', self::DB_VERSION );
 		}

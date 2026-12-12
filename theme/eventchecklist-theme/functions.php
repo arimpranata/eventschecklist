@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ECT_VERSION', '1.0.0' );
+define( 'ECT_VERSION', '1.5.0' );
 
 require get_template_directory() . '/inc/customizer.php';
 require get_template_directory() . '/inc/seo.php';
@@ -82,6 +82,32 @@ function ect_page_url( $key ) {
 }
 
 /**
+ * Privacy policy URL ('' when there is none yet).
+ *
+ * @return string
+ */
+function ect_privacy_url() {
+	if ( class_exists( 'ECL_Privacy' ) ) {
+		$u = ECL_Privacy::policy_url();
+		return home_url( '/' ) === $u ? '' : $u;
+	}
+	return (string) get_privacy_policy_url();
+}
+
+/**
+ * Public demo URL ('' when the demo is off).
+ *
+ * @return string
+ */
+function ect_demo_url() {
+	if ( ! class_exists( 'ECL_Demo' ) ) {
+		return '';
+	}
+	$ids = ECL_Demo::enabled() ? ECL_Demo::ids() : array();
+	return $ids ? ECL_Frontend::url( array( 'ecl_event' => end( $ids ) ) ) : '';
+}
+
+/**
  * Admin notice when the plugin is missing.
  */
 function ect_plugin_notice() {
@@ -112,13 +138,13 @@ add_filter( 'body_class', 'ect_body_class' );
 function ect_menu_fallback() {
 	echo '<ul class="ect-menu">';
 	echo '<li><a href="' . esc_url( home_url( '/#fitur' ) ) . '">' . esc_html__( 'Fitur', 'eventchecklist-theme' ) . '</a></li>';
-	echo '<li><a href="' . esc_url( home_url( '/#peran' ) ) . '">' . esc_html__( 'Hak Akses', 'eventchecklist-theme' ) . '</a></li>';
-	echo '<li><a href="' . esc_url( home_url( '/#laporan' ) ) . '">' . esc_html__( 'Laporan', 'eventchecklist-theme' ) . '</a></li>';
-	echo '<li><a href="' . esc_url( home_url( '/#faq' ) ) . '">' . esc_html__( 'FAQ', 'eventchecklist-theme' ) . '</a></li>';
-	$privacy = get_privacy_policy_url();
-	if ( $privacy ) {
-		echo '<li><a href="' . esc_url( $privacy ) . '">' . esc_html__( 'Privasi', 'eventchecklist-theme' ) . '</a></li>';
+	if ( ect_demo_url() ) {
+		echo '<li><a href="' . esc_url( home_url( '/#demo' ) ) . '">' . esc_html__( 'Demo', 'eventchecklist-theme' ) . '</a></li>';
 	}
+	echo '<li><a href="' . esc_url( home_url( '/#cara-kerja' ) ) . '">' . esc_html__( 'Cara Kerja', 'eventchecklist-theme' ) . '</a></li>';
+	echo '<li><a href="' . esc_url( home_url( '/#peran' ) ) . '">' . esc_html__( 'Hak Akses', 'eventchecklist-theme' ) . '</a></li>';
+	echo '<li><a href="' . esc_url( home_url( '/#keamanan' ) ) . '">' . esc_html__( 'Keamanan', 'eventchecklist-theme' ) . '</a></li>';
+	echo '<li><a href="' . esc_url( home_url( '/#faq' ) ) . '">' . esc_html__( 'FAQ', 'eventchecklist-theme' ) . '</a></li>';
 	echo '</ul>';
 }
 
